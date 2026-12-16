@@ -67,6 +67,31 @@ body.compact #formPanel{display:none}
 @media(max-width:1150px){#formPanel>div{padding:15px 12px}.rankBlock strong{font-size:21px}.perks{gap:3px}.row .pair{gap:6px}.row .face{width:25px}}
 @media(max-width:950px){#formPanel{grid-template-columns:1fr 1fr}.recentForm{grid-row:2;grid-column:1/-1;border:0;border-top:1px solid var(--line)}.rankBlock .crest{max-width:120px}.row span.pair:nth-child(4){display:none}.row{grid-template-columns:22px 1fr 1fr auto}}
 @media(max-width:560px){#formPanel{grid-template-columns:1fr}.rankBlock .crest{width:90px}.lastSetup{border-top:1px solid var(--line)}.tiles{grid-template-columns:repeat(5,minmax(0,1fr))}.row .pair{display:grid;gap:3px}.row .face{width:30px}.perks{gap:6px}.codex{padding:16px}}
+body.runebook nav>select{display:none}body.runebook #main{display:block}
+.rBook h2,.rModal h2{font-size:24px;margin:24px 0 15px}
+.rBook .rBanner h2{font-size:34px;margin:9px 0}
+.rBanner,.rPick,.rActions,.rList button{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.rBanner,.rPick,.rList button{justify-content:space-between}
+.rBanner{background:linear-gradient(110deg,#202834,#11151b 50%,#36161e);padding:26px;border-left:3px solid #ff4054}
+.rGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,390px),1fr));gap:14px;margin-bottom:20px}
+.rCard{display:flex;flex-direction:column;background:linear-gradient(140deg,#1a2029,#101217);padding:20px;min-width:0;overflow-wrap:anywhere}
+.rCard h3{margin:0 0 8px;font-size:20px}.rCard>b,.rPick b{color:var(--win);font:13px var(--mono);line-height:1.6}
+.rPaths,.rEditor{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}
+.rTree .pair{margin-top:10px;font-size:13px}.rTree img{flex:none}
+.rShards{grid-column:1/-1;padding-top:12px;border-top:1px solid var(--line);color:#bac9da;font-size:13px}
+.rActions{margin-top:auto}.rActions a{color:#f4f6fa;border-bottom:1px solid #fc4155;padding:7px}
+.rList button{width:100%;margin:6px 0;padding:5px 16px}.rList b{width:145px;text-align:left}
+.rList .perks,.rPick .perks{width:min(285px,100%)}.rPick{padding:6px 16px;background:#1a2029;border-left:2px solid var(--win)}
+dialog.rModal{width:min(1000px,96vw);max-height:90vh;overflow:auto;padding:24px}
+.rModal label{display:block;background:none;border:none;padding:0;font-size:13px}
+.rModal input,.rModal select{display:block;width:100%;margin:8px 0 12px}
+.rModal p,.rBook p{line-height:1.55;color:#bfcbdb}
+.rRow{display:flex;gap:4px;margin:4px 0}.rRow button{flex:1;min-width:0;white-space:normal;padding:8px 3px;font-size:12px;color:#c0c8d6;overflow-wrap:anywhere}
+.rRow .perk{display:block;margin:0 auto 5px;filter:grayscale(.8);opacity:.75}
+.rRow button[aria-pressed=true]{background:#341c26;color:white;border-color:#ff5367}
+.rRow button[aria-pressed=true] .perk,.rRow button:hover .perk{filter:none;opacity:1}
+button.rRed{background:#cf243b;border-color:#ff5163;color:#fff;font-weight:bold}
+@media(max-width:760px){.rEditor{grid-template-columns:1fr}dialog.rModal{padding:14px}.rCard{padding:14px}.rTree .pair{gap:6px;font-size:12px}.rTree .perk{width:25px;height:25px}.rBanner{padding:16px}.rRow button{font-size:11px}}
 </style>
 <header><em>IV</em><strong>Jhin Atelier</strong><button class=push id=sync style="color:var(--win)">↻ Sync Riot · All accounts</button><button id=download>Export</button><label>↑ Import JSON<input type=file hidden id=file accept=".json"></label></header>
 <nav><div id=tabs></div><select class=push aria-label=Account id=account></select><select aria-label=Patch id=patch></select><select aria-label=Period id=period><option value=0>All games</option><option value=20>Last 20</option><option value=50>Last 50</option></select></nav>
@@ -83,7 +108,7 @@ body.compact #formPanel{display:none}
 <p id=syncStatus role=status></p>
 <sub>Keep both tabs open. If sign-in disconnects the tabs, close the private tab and open it again here. You can also import your backup directly in the <a href="https://atelier-riot-horu.famouspeony8192.chatgpt.site" target="_blank" rel="noopener">private dashboard</a>.</sub></dialog><style>a{color:var(--gold)}#msg{font-size:13px;margin-bottom:12px}#start{background:var(--gold);color:#111}#connect h2{margin-top:10px}</style><script>
 const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),fmt=n=>Number.isFinite(n)?n.toFixed(1):'—',date=t=>new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'2-digit',timeZone:'America/Lima'}),sum=(a,k)=>a.reduce((s,m)=>s+Number(m[k]||0),0),wins=a=>a.filter(m=>m.result==='win').length,wr=a=>100*wins(a)/a.length,kda=m=>(m.kills+m.assists)/Math.max(1,m.deaths),csp=m=>m.cs/m.duration,opts=a=>a.map(x=>'<option>'+esc(x)+'</option>').join('')
-let data={"accounts":[],"matches":[]},g=[],tab=({recommendations:'Recommendations',accounts:'Accounts',ranks:'Ranks',analysis:'Analysis',matches:'Matches'})[location.hash.slice(1)]||'Overview',page=0,search='',group='enemy'
+let data={"accounts":[],"matches":[]},g=[],tab=({runes:'Runes',recommendations:'Recommendations',accounts:'Accounts',ranks:'Ranks',analysis:'Analysis',matches:'Matches'})[location.hash.slice(1)]||'Overview',page=0,search='',group='enemy'
 function init(d){
  const priorAccount=$('account').value
 if(!Array.isArray(d.matches)||!Array.isArray(d.accounts)||!d.matches.every(m=>m&&['win','loss','remake'].includes(m.result)&&['ts','kills','deaths','assists','duration','cs'].every(k=>Number.isFinite(m[k])))||!d.accounts.every(a=>a&&a.id!=null)||!(d.checkpoints||[]).every(x=>x&&x.ts))throw Error('Invalid Atelier export')
@@ -92,7 +117,7 @@ $('patch').innerHTML='<option value="">All patches</option>'+opts([...new Set(d.
 $('file').onchange=async e=>{try{const next=JSON.parse(await e.target.files[0].text());if(data.accounts.length&&!confirm('Replace saved accounts and matches with this backup?'))return;page=0;search='';init(next);saveView('Imported '+data.matches.length+' matches.')}catch{$('msg').textContent='Please choose a valid Atelier JSON export.'}e.target.value=''}
 $('download').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.download='atelier.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 for(let id of ['account','period','patch','metric'])$(id).onchange=()=>{page=0;render()}
-const tabs=['Overview','Matches','Analysis','Ranks','Accounts','Recommendations']
+const tabs=['Overview','Matches','Analysis','Ranks','Accounts','Recommendations','Runes']
 window.onhashchange=()=>{const i=tabs.findIndex(t=>t.toLowerCase()===location.hash.slice(1));if(i>=0)change(i)}
 function change(i){tab=tabs[i];history.replaceState(null,'',tab==='Accounts'?'#accounts':'#'+tab.toLowerCase());page=0;search='';render()}
 let chartSeq=0
@@ -188,10 +213,139 @@ function filterDex(){
  $('dexGrid').innerHTML=`<h3>Champions · ${list.length}</h3><div class=dexList>${list.map(c=>`<div>${face(c.id)}<div><b>${esc(c.name)}</b><sub>${esc(c.title)}<br>${esc(c.tags.join(' · '))}</sub></div></div>`).join('')}</div><h3>Runes · ${runes.length}</h3><div class=dexList>${runes.map(r=>`<div>${assetImg(r.img,'perk',r.name)}<div><b>${esc(r.name)}</b><sub>${esc(r.path)}</sub></div></div>`).join('')}</div>`
 }
 
+const pathsR={"8100": {"name": "Domination", "rows": [[8112, 8128, 9923], [8126, 8139, 8143], [8137, 8140, 8141], [8135, 8105, 8106]]}, "8300": {"name": "Inspiration", "rows": [[8351, 8360, 8369], [8306, 8304, 8321], [8313, 8352, 8345], [8347, 8410, 8316]]}, "8000": {"name": "Precision", "rows": [[8005, 8008, 8021, 8010], [9101, 9111, 8009], [9104, 9105, 9103], [8014, 8017, 8299]]}, "8400": {"name": "Resolve", "rows": [[8437, 8439, 8465], [8446, 8463, 8401], [8429, 8444, 8473], [8451, 8453, 8242]]}, "8200": {"name": "Sorcery", "rows": [[8214, 8229, 8230, 8992], [8224, 8226, 8275], [8210, 8234, 8233], [8237, 8232, 8236]]}}
+const shardsR=[[5008,5005,5007],[5008,5010,5001],[5011,5013,5001]]
+const shardR={5008:'Adaptive force',5005:'Attack speed',5007:'Ability haste',5010:'Move speed',5001:'Scaling health',5011:'Health',5013:'Tenacity & slow resist'}
+const metaR=[
+ {name:'Fleet · Economy',description:'Popular Jhin bot page. Cash Back helps fund later purchases. Check your item stats for Jack of All Trades.',runePage:{primary:8000,secondary:8300,primaryRunes:[8021,8009,9103,8017],secondaryRunes:[8321,8316],shards:[5008,5008,5001]}},
+ {name:'Fleet · Lane sustain',description:'Mobalytics alternative. Use Biscuits to stay in lane. Hexflash is situational and needs safe cover.',runePage:{primary:8000,secondary:8300,primaryRunes:[8021,9111,9104,8014],secondaryRunes:[8306,8345],shards:[5008,5008,5001]}}
+]
+let draftR,editR,groupsR=[],patchR='',checkingR=false
+function keyR(p){
+ if(!p||![p.primaryRunes,p.secondaryRunes,p.shards].every(Array.isArray))return ''
+ const a=pathsR[p.primary]?.rows,b=pathsR[p.secondary]?.rows
+ if(!a||!b||p.primary==p.secondary||p.primaryRunes.length!==4||p.secondaryRunes.length!==2||p.shards.length!==3)return ''
+ const slots=p.secondaryRunes.map(id=>b.findIndex(row=>row.includes(id)))
+ if(slots.some(i=>i<1)||slots[0]===slots[1]||!a.every((row,i)=>row.includes(p.primaryRunes[i]))||!shardsR.every((row,i)=>row.includes(p.shards[i])))return ''
+ return [...p.primaryRunes,...p.secondaryRunes.slice().sort(),...p.shards].join('-')
+}
+function seasonR(){
+ const latest=data.matches.reduce((v,m)=>/^\d+\.\d+$/.test(m.patch)&&(!v||m.ts>v.ts)?m:v,null)?.patch
+ return patchR||latest||'16.24'
+}
+async function detectR(){
+ if(checkingR)return
+ checkingR=true
+ try{
+ const response=await fetch('https://ddragon.leagueoflegends.com/api/versions.json',{credentials:'same-origin',referrerPolicy:'no-referrer',cache:'no-store'})
+ const v=(await response.json())[0]
+ if(/^\d+\.\d+\.\d+$/.test(v))patchR=v.split('.').slice(0,2).join('.')
+ }catch{}finally{checkingR=false}
+ if(tab==='Runes'&&$('patchRead')){$('patchRead').textContent=patchCaption();if($('detail').open&&$('guideTitle'))guideR()}
+}
+function patchCaption(){return patchR?'Riot patch '+patchR:'Live patch unconfirmed · using '+seasonR()}
+function collectR(){
+ const by=new Map()
+ for(const m of data.matches){
+ const key=keyR(m.runePage)
+ if(!key||m.result==='remake')continue
+ if(!by.has(key))by.set(key,{key,runePage:m.runePage,games:[]})
+ by.get(key).games.push(m)
+ }
+ return [...by.values()].sort((a,b)=>b.games.length-a.games.length)
+}
+function scoreR(games){
+ return games.length?fmt(wr(games))+'% · '+wins(games)+'W / '+(games.length-wins(games))+'L':'No recorded games'
+}
+function prettyR(p){
+ if(!keyR(p))return '<p>Incomplete or older rune page</p>'
+ return [p.primaryRunes,p.secondaryRunes].map((ids,i)=>'<div class=rTree><small>'+pathsR[i?p.secondary:p.primary].name+'</small>'+ids.map(id=>'<div class=pair>'+assetImg(art.runes[id].img,'perk',art.runes[id].name)+esc(art.runes[id].name)+'</div>').join('')+'</div>').join('')+'<div class=rShards>'+p.shards.map(id=>shardR[id]).join('  /  ')+'</div>'
+}
+function cardR(s,actions,games=[]){
+ return '<article class=rCard><h3>'+esc(s.name)+'</h3><b>'+scoreR(games)+'</b><div class=rPaths>'+prettyR(s.runePage)+'</div>'+(s.description?'<p>'+esc(s.description)+'</p>':'')+'<div class=rActions>'+actions+'</div></article>'
+}
+function bookR(){
+ groupsR=collectR()
+ const saved=(data.strategies||[]).map((s,i)=>s&&!s.archived?cardR(s,'<button onclick="editorR('+i+')">Edit</button><button onclick="archiveR('+i+',true)">Archive</button>',groupsR.find(g=>g.key===keyR(s.runePage))?.games):'').join('')
+ const archived=(data.strategies||[]).map((s,i)=>s?.archived?'<button onclick="archiveR('+i+',false)">Restore '+esc(s.name)+'</button>':'').join('')
+ $('main').innerHTML=`<div class=rBook><article class=rBanner><div><small>Jhin / Ranked solo · <span id=patchRead>${patchCaption()}</span></small><h2>Rune library</h2>Shared across all ${data.accounts.length} accounts · Saved in this browser and your JSON export</div><div class=rActions><button onclick="guideR()">Patch recommendations ↗</button><button class=rRed onclick="editorR()">+ New page</button></div></article>
+ <div class=between><h2>Saved pages</h2><small>All patches · Exact rune and shard matches · Remakes excluded</small></div>
+ <div class=rGrid>${saved||'<p>Choose a recommendation, save a recent setup or build your own page.</p>'}</div>
+ ${archived?'<details><summary>Archived pages</summary>'+archived+'</details>':''}
+ <h2>Played setups</h2><div class=rList>${groupsR.map((g,i)=>`<button onclick="editorR(-1,groupsR[${i}])"><b>${esc(art.runes[g.runePage.primaryRunes[0]].name)}</b>${runeStrip(g)}<span>${scoreR(g.games)}</span><span>Review &amp; save ↗</span></button>`).join('')||'Sync or import games with complete runes to see them here.'}</div></div>`
+ if(!patchR)detectR()
+}
+function archiveR(i,state){data.strategies[i].archived=state;saveView(state?'Page archived.':'Page restored.');bookR()}
+function modalR(html){
+ const d=$('detail');d.classList.remove('codex');d.classList.add('rModal');d.onclose=()=>d.classList.remove('rModal')
+ d.innerHTML='<div class=between><small>Jhin / Bot lane</small><button onclick="this.closest(\'dialog\').close()">Close</button></div>'+html
+ if(!d.open)d.showModal()
+ d.scrollTop=0
+}
+function guideR(){
+ const patch=seasonR(),stale=patch.split('.').reduce((a,b)=>a*100+Number(b),0)>1624||new Date().getFullYear()>2026
+ const personal=groupsR.map((g,i)=>({i,games:g.games.filter(m=>m.patch===patch)})).filter(x=>x.games.length).sort((a,b)=>Number(b.games.length>=10)-Number(a.games.length>=10)||(a.games.length>=10?wr(b.games)-wr(a.games):0)||b.games.length-a.games.length)[0]
+ modalR(`<h2 id=guideTitle>Patch recommendations</h2><p>${patchCaption()} · All accounts</p>
+ <div class=rActions><a target=_blank rel=noreferrer href="https://op.gg/lol/champions/jhin/runes/adc">OP.GG ↗</a><a target=_blank rel=noreferrer href="https://www.leagueofgraphs.com/champions/runes/jhin">League of Graphs ↗</a><a target=_blank rel=noreferrer href="https://mobalytics.gg/lol/champions/jhin/build">Mobalytics builds ↗</a><a target=_blank rel=noreferrer href="https://mobalytics.gg/lol/champions/jhin/runes">Rune stats ↗</a></div>
+ <h3>Your results · ${patch}</h3>${personal?`<div class=rPick>${runeStrip(groupsR[personal.i])}<b>${personal.games.length>=10?'Highest win rate with 10+ games':'Most played · too few games to rank'}<br>${scoreR(personal.games)}</b><button onclick="editorR(-1,groupsR[${personal.i}])">Review &amp; save</button></div>`:'No complete rune pages recorded on this patch.'}
+ <h3>${stale?'Past patch':'Season 2026'} · 16.24 · Jhin bot</h3>
+ <p>${stale?'These pages are from an older patch. Check the links above for updated builds. ':''}OP.GG recorded a 50.28% win rate across 132,306 Fleet Footwork games on 16.24. This measures the keystone across setups.</p><p>Mobalytics picks · 16 Dec 2026 · Emerald+ · Saved snapshot. Card results show your own games on 16.24.</p>
+ <div class=rGrid>${metaR.map((s,i)=>cardR(s,'<button class=rRed onclick="editorR(-1,metaR['+i+'])">Customize &amp; save</button>',groupsR.find(g=>g.key===keyR(s.runePage))?.games.filter(m=>m.patch==='16.24'))).join('')}</div>`)
+}
+function editorR(i=-1,source){
+ editR=i>=0?data.strategies[i]:null
+ const p=editR||source||metaR[0]
+ draftR=structuredClone(keyR(p.runePage)?p.runePage:metaR[0].runePage)
+ modalR(`<h2>${editR?'Edit':'New'} rune page</h2><form id=rForm><label>Page name<input id=rName required maxlength=80 value="${esc(p.name||art.runes[draftR.primaryRunes[0]].name)}"></label>
+ <div id=rSlots></div><label>Notes<input id=rNotes maxlength=500 value="${esc(p.description||'')}" placeholder="Matchups, lane plan or item synergy"></label><p id=rWarn role=status></p><button class=rRed>Save for all accounts</button></form>`)
+ slotsR()
+ $('rForm').onsubmit=e=>{e.preventDefault();commitR()}
+}
+function commitR(){
+ const name=$('rName').value.trim(),key=keyR(draftR)
+ if(!name||!key){$('rWarn').textContent='Enter a name and choose two secondary runes from different rows.';return}
+ const pages=data.strategies??=[]
+ if(pages.some(s=>s&&s!==editR&&!s.archived&&s.name?.toLowerCase()===name.toLowerCase())){$('rWarn').textContent='That name is in use. Choose a different page name.';return}
+ const row={name,description:$('rNotes').value.trim(),runePage:structuredClone(draftR)}
+ if(editR)Object.assign(editR,row)
+ else pages.push({...row,id:crypto.randomUUID(),archived:false})
+ $('detail').close();saveView('Rune page saved for all accounts.');change(6)
+}
+function pathChangeR(field,id){
+ const p=draftR
+ p[field]=+id
+ if(field==='primary')p.primaryRunes=pathsR[id].rows.map(r=>r[0])
+ else p.secondaryRunes=pathsR[id].rows.slice(1,3).map(r=>r[0])
+ slotsR()
+}
+function pickR(field,row,id){
+ const p=draftR
+ if(field!=='secondaryRunes')p[field][row]=id
+ else {
+ const ids=p.secondaryRunes,slot=pathsR[p.secondary].rows[row],old=ids.findIndex(n=>slot.includes(n))
+ if(old>=0)ids[old]=id
+ else {if(ids.length>=2)ids.shift();ids.push(id)}
+ }
+ slotsR()
+}
+function slotsR(){
+ const p=draftR
+ function row(ids,field,i){
+ return '<div class=rRow>'+ids.map(id=>{
+ const r=art.runes[id],active=field==='secondaryRunes'?p[field].includes(id):p[field][i]===id
+ return `<button type=button aria-pressed="${active}" onclick="pickR('${field}',${i},${id})">${r?assetImg(r.img,'perk',''):''}${esc(r?.name||shardR[id])}</button>`
+ }).join('')+'</div>'
+ }
+ $('rSlots').innerHTML='<div class=rEditor>'+['primary','secondary'].map((field,j)=>{
+ const current=p[field],other=p[j?'primary':'secondary']
+ return `<div><label>${j?'Secondary':'Primary'}<select onchange="pathChangeR('${field}',this.value)">${Object.entries(pathsR).filter(([id])=>id!=other).map(([id,path])=>'<option value='+id+(id==current?' selected':'')+'>'+path.name+'</option>').join('')}</select></label>${pathsR[current].rows.map((ids,i)=>j&&!i?'':row(ids,field+'Runes',i)).join('')}${j?'<p>Choose two different rows. Selecting a third replaces the oldest pick.</p>':''}</div>`
+ }).join('')+'</div><h3>Stat shards</h3>'+shardsR.map((ids,i)=>row(ids,'shards',i)).join('')
+}
+
 function render(){
 document.body.classList.toggle('compact',tab!=='Overview');
 $('tabs').innerHTML=tabs.map((t,i)=>'<button class="'+(t===tab?'active':'')+'" onclick="change('+i+')">'+t+'</button>').join('')
-document.body.classList.toggle('coach',tab==='Recommendations');document.body.classList.toggle('accounts',tab==='Accounts');if(tab==='Accounts'){roster();return}
+document.body.classList.toggle('coach',tab==='Recommendations');document.body.classList.toggle('accounts',tab==='Accounts');document.body.classList.toggle('runebook',tab==='Runes');if(tab==='Runes'){bookR();return}if(tab==='Accounts'){roster();return}
 let a=data.matches.filter(m=>(!$('account').value||m.accountId==$('account').value)&&(!$('patch').value||m.patch==$('patch').value)).sort((a,b)=>b.ts-a.ts).slice(0,+$('period').value||Infinity)
 g=a.filter(m=>m.result!=='remake');if(tab==='Recommendations'){coach();return}let n=g.length,w=wins(g)
 $('summary').innerHTML='<legend>Jhin &nbsp; / &nbsp; Ranked solo • duo</legend><h1>'+(n?(w*100/n).toFixed(2)+'<span>%</span>':'Atelier')+'</h1><p>'+(n?'Win rate · '+n+' decided games':'Import your Atelier JSON to begin')+'</p><i>● '+w+' wins</i> &nbsp; <i class=loss>● '+(n-w)+' losses</i> &nbsp; <span class=muted>'+(a.length-n)+' remakes excluded</span><div style="margin-top:18px"><button onclick="change(5)">View recommendations <span class="out" aria-hidden="true"></span></button></div>'
@@ -214,7 +368,7 @@ h+='<article class="'+(wide?'wide':'')+'"><div class=between><h2>Win rate</h2><s
 $('main').innerHTML=h;if($('find'))$('find').oninput=e=>{search=e.target.value;page=0;panel();$('find').focus()}}
 function laneAt(m,t){let p=m.lane?.points?.find(x=>Math.abs(x.ms-t*60000)<10000);return p?p.gold+' gold · '+p.cs+' CS vs opponent':null}
 function show(i){let m=g[i],a=data.accounts.find(x=>x.id==m.accountId)
-$('detail').innerHTML='<button style="float:right" onclick="this.parentNode.close()">Close</button><legend>'+esc(m.result)+' · '+date(m.ts)+'</legend><h2 class=pair>'+face(m.enemy)+'vs '+esc(m.enemy)+'</h2>'+runeStrip(m)+Object.entries({Account:a?.name,Match:m.matchId,Patch:m.patch,Support:m.support,KDA:[m.kills,m.deaths,m.assists].join(' / '),Farm:m.cs+' CS · '+fmt(csp(m))+'/min',Duration:fmt(m.duration)+' minutes',Runes:m.runes||m.keystone,Inventory:m.build,Damage:m.damage,Gold:m.gold,Vision:m.vision,'Kill participation':m.kp,'First item':m.lane?.firstItem?.name,'Lane at 10 min':laneAt(m,10),'Lane at 15 min':laneAt(m,15),Notes:m.note}).filter(x=>x[1]!=null&&x[1]!=='').map(([k,v])=>'<p><small>'+k+'</small><br>'+esc(v)+'</p>').join('');$('detail').showModal()}
+$('detail').innerHTML='<button style="float:right" onclick="this.parentNode.close()">Close</button><legend>'+esc(m.result)+' · '+date(m.ts)+'</legend><h2 class=pair>'+face(m.enemy)+'vs '+esc(m.enemy)+'</h2>'+runeStrip(m)+(keyR(m.runePage)?'<button onclick="editorR(-1,g['+i+'])">Save rune page</button>':'')+Object.entries({Account:a?.name,Match:m.matchId,Patch:m.patch,Support:m.support,KDA:[m.kills,m.deaths,m.assists].join(' / '),Farm:m.cs+' CS · '+fmt(csp(m))+'/min',Duration:fmt(m.duration)+' minutes',Runes:m.runes||m.keystone,Inventory:m.build,Damage:m.damage,Gold:m.gold,Vision:m.vision,'Kill participation':m.kp,'First item':m.lane?.firstItem?.name,'Lane at 10 min':laneAt(m,10),'Lane at 15 min':laneAt(m,15),Notes:m.note}).filter(x=>x[1]!=null&&x[1]!=='').map(([k,v])=>'<p><small>'+k+'</small><br>'+esc(v)+'</p>').join('');$('detail').showModal()}
 const cv=document.querySelector('canvas'),ctx=cv.getContext('2d')
 let yaw=.4,tilt=.53,points=[],start,drag
 const heights=[kda,csp,m=>m.duration,m=>m.kills]

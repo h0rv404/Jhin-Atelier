@@ -7,6 +7,9 @@ section,article,dialog{border:1px solid var(--line);background:#12161e;border-ra
 body.accounts section,body.accounts #stats,body.accounts nav>select{display:none}
 body.accounts #main{display:block}.roster h2{font-size:38px}.filters{margin:20px 0;border-top:1px solid #ae8053;padding-top:20px}.filters input{width:240px}.roster details{background:#211c1e;padding:15px;border:1px solid #483329;border-radius:8px;margin-bottom:16px}.roster summary{color:var(--gold);cursor:pointer}.sheet{border:1px solid var(--line);border-radius:12px;overflow:auto;max-height:72vh}.roster table{width:100%;border-spacing:0;background:#11151d;font-size:13px;font-variant-numeric:tabular-nums}.roster caption,.roster th{color:var(--gold);text-align:left;background:#191b23;font:11px monospace;text-transform:uppercase;letter-spacing:1.4px}.roster caption{padding:16px}.roster th{position:sticky;top:0;color:#bbc4d2;z-index:1}.roster td,.roster th{border-bottom:1px solid #30333b;padding:14px 11px;white-space:nowrap}.roster tr:hover{background:#1b202a}.roster .bar{margin:7px 0 0;height:4px;min-width:55px}.tag{display:inline-block;font:11px monospace;color:#dfcaac;border:1px solid #534637;padding:3px 5px;border-radius:4px}.riot{white-space:pre;font-size:15px}.actions,.copies{display:flex;gap:5px;align-items:center;flex-wrap:wrap}.actions{min-width:288px}.actions a,.actions button,.copies button{padding:8px;font-size:12px;border:1px solid #41404a;border-radius:5px;color:#ede7dd;text-decoration:none}.actions a:hover{border-color:var(--gold)}.copies button{background:none;border:0;padding:5px 8px 0 0;color:var(--gold)}.wine,.actions .wine{background:#702b44;border-color:#b6607e;color:white}#editor{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#editor label{background:none;border:0;color:#c7cbd2;font-weight:400;padding:0}#editor input:not([type=checkbox]),#editor select{display:block;margin-top:5px;width:100%}#editor input[type=checkbox]{width:auto}#editor button{grid-column:1/-1}
 @media(max-width:800px){.roster table,.roster tbody,.roster tr{display:block}.roster thead,.roster caption{display:none}.roster tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-bottom:2px solid #534637;padding:10px 0}.roster td{padding:8px;white-space:normal;border:0;overflow-wrap:anywhere}.roster td:first-child,.roster td:last-child,.roster td:nth-child(6){grid-column:1/-1}.riot{white-space:pre-wrap}.actions{min-width:0}.roster td:nth-child(4):before{content:'W / L  '}.roster td:nth-child(6):before{content:'Value  '}.filters input{width:100%}.sheet{max-height:none}.roster h2{font-size:30px}nav button{padding:7px}}
+body.coach section,body.coach #stats{display:none}.coaching>.between h2{font-size:36px}.coachgrid{display:grid;grid-template-columns:1.55fr 1fr;gap:16px;margin:20px 0;align-items:start}.coachleft{display:grid;gap:16px;min-width:0}.coaching article{padding:25px}.coaching .focus{background:radial-gradient(ellipse at top right,#263038,transparent 64%),#151922;border-color:#41434a}.focus h2{font-size:30px;margin:20px 0 8px}.focus p,.coaching article p{font-size:15px;color:#cdd3dc;max-width:72ch}.bench{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;border-top:1px solid #ffffff1c;margin-top:21px;padding:18px 0 8px}.bench b{display:block;font:30px Georgia;margin-top:5px}.marks,.ticks{display:flex;gap:5px;margin-top:12px}.marks span,.ticks span{flex:1;height:5px;border-radius:4px;background:#39414e}.marks .warn,.ticks .miss{background:var(--loss)}.marks .ok,.ticks .hit{background:var(--win)}.coaching sub{line-height:1.45}.pick{display:flex;gap:5px;flex-wrap:wrap}.pick button{padding:10px;flex:1;white-space:nowrap}.facts{margin-top:21px;color:var(--gold)}.missions .scope{color:var(--gold);margin-bottom:12px}.task{display:grid;grid-template-columns:56px 1fr;gap:15px;align-items:center;border-top:1px solid #ffffff13;padding:22px 0}.task strong{font-size:19px;letter-spacing:0}.ring{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:conic-gradient(var(--win) var(--pct),#303844 0)}.ring b{display:grid;place-items:center;background:#12161e;border-radius:50%;width:49px;height:49px;font:16px Georgia}.begin{background:var(--gold);color:#151413;font-weight:bold;width:100%;padding:13px;margin:8px 0}.coaching summary{color:var(--gold);cursor:pointer;margin:18px 0}.coaching details{padding:0 5px}
+@media(max-width:980px){.coachgrid{grid-template-columns:1fr}.coaching article{padding:16px}.bench{gap:10px}.bench small{letter-spacing:0}.coaching>.between h2{font-size:28px}.focus h2{font-size:24px}}
+.achieved{color:var(--win)}
 </style>
 <header><em>Ⅳ</em><strong>Jhin Atelier</strong><button class=push id=sync style="color:var(--win)">↻ Sync Riot · All accounts</button><button id=download>Export</button><label>↑ Import JSON<input type=file hidden id=file accept=".json"></label></header>
 <nav><div id=tabs></div><select class=push aria-label=Account id=account></select><select aria-label=Patch id=patch></select><select aria-label=Period id=period><option value=0>All games</option><option value=20>Last 20</option><option value=50>Last 50</option></select></nav>
@@ -23,25 +26,26 @@ body.accounts #main{display:block}.roster h2{font-size:38px}.filters{margin:20px
 <p id=syncStatus role=status></p>
 <sub>Keep both tabs open. If sign-in disconnects the tabs, close the private tab and open it again here. You can also import your backup directly in the <a href="https://atelier-riot-horu.famouspeony8192.chatgpt.site" target="_blank" rel="noopener">private dashboard</a>.</sub></dialog><style>a{color:var(--gold)}#msg{font-size:13px;margin-bottom:12px}#start{background:var(--gold);color:#111}#connect h2{margin-top:10px}</style><script>
 const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),fmt=n=>Number.isFinite(n)?n.toFixed(1):'—',date=t=>new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'2-digit',timeZone:'America/Lima'}),sum=(a,k)=>a.reduce((s,m)=>s+Number(m[k]||0),0),wins=a=>a.filter(m=>m.result==='win').length,wr=a=>100*wins(a)/a.length,kda=m=>(m.kills+m.assists)/Math.max(1,m.deaths),csp=m=>m.cs/m.duration,opts=a=>a.map(x=>'<option>'+esc(x)+'</option>').join('')
-let data={"accounts":[],"matches":[]},g=[],tab=location.hash==='#accounts'?'Accounts':'Overview',page=0,search='',group='enemy'
+let data={"accounts":[],"matches":[]},g=[],tab=location.hash==='#recommendations'?'Recommendations':location.hash==='#accounts'?'Accounts':'Overview',page=0,search='',group='enemy'
 function init(d){
+ const priorAccount=$('account').value
 if(!Array.isArray(d.matches)||!Array.isArray(d.accounts)||!d.matches.every(m=>m&&['win','loss','remake'].includes(m.result)&&['ts','kills','deaths','assists','duration','cs'].every(k=>Number.isFinite(m[k])))||!d.accounts.every(a=>a&&a.id!=null)||!(d.checkpoints||[]).every(x=>x&&x.ts))throw Error('Invalid Atelier export')
 data=d;$('account').innerHTML='<option value="">All accounts ('+d.accounts.length+')</option>'+d.accounts.map(a=>'<option value="'+esc(a.id)+'">'+esc(a.name||a.riotId)+' · '+esc(a.region)+'</option>').join('')
-$('patch').innerHTML='<option value="">All patches</option>'+opts([...new Set(d.matches.map(m=>m.patch))].reverse());$('period').value=0;render()}
+$('patch').innerHTML='<option value="">All patches</option>'+opts([...new Set(d.matches.map(m=>m.patch))].reverse());if(d.accounts.some(a=>a.id==priorAccount))$('account').value=priorAccount;$('period').value=0;render()}
 $('file').onchange=async e=>{try{const next=JSON.parse(await e.target.files[0].text());if(data.accounts.length&&!confirm('Replace saved accounts and matches with this backup?'))return;page=0;search='';init(next);saveView('Imported '+data.matches.length+' matches.')}catch{$('msg').textContent='Please choose a valid Atelier JSON export.'}e.target.value=''}
 $('download').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.download='atelier.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 for(let id of ['account','period','patch','metric'])$(id).onchange=()=>{page=0;render()}
-const tabs=['Overview','Matches','Analysis','Ranks','Accounts']
+const tabs=['Overview','Matches','Analysis','Ranks','Accounts','Recommendations']
 function change(i){tab=tabs[i];history.replaceState(null,'',tab==='Accounts'?'#accounts':'#'+tab.toLowerCase());page=0;search='';render()}
 function spark(a,color='#ecc18f'){
 if(a.length<2)return '';let l=Math.min(...a),r=Math.max(...a)-l||1
 return '<svg viewBox="0 0 220 36"><polyline fill="none" stroke="'+color+'" stroke-width="1.6" points="'+a.map((v,i)=>[i*218/(a.length-1)+1,33-(v-l)*29].join(',')).join(' ')+'"/></svg>'}
 function render(){
 $('tabs').innerHTML=tabs.map((t,i)=>'<button class="'+(t===tab?'active':'')+'" onclick="change('+i+')">'+t+'</button>').join('')
-document.body.classList.toggle('accounts',tab==='Accounts');if(tab==='Accounts'){roster();return}
+document.body.classList.toggle('coach',tab==='Recommendations');document.body.classList.toggle('accounts',tab==='Accounts');if(tab==='Accounts'){roster();return}
 let a=data.matches.filter(m=>(!$('account').value||m.accountId==$('account').value)&&(!$('patch').value||m.patch==$('patch').value)).sort((a,b)=>b.ts-a.ts).slice(0,+$('period').value||Infinity)
-g=a.filter(m=>m.result!=='remake');let n=g.length,w=wins(g)
-$('summary').innerHTML='<legend>Jhin &nbsp; / &nbsp; Ranked solo • duo</legend><h1>'+(n?(w*100/n).toFixed(2)+'%':'Atelier')+'</h1><p>'+(n?'Win rate · '+n+' decided games':'Import your Atelier JSON to begin')+'</p><i>● '+w+' wins</i> &nbsp; <i class=loss>● '+(n-w)+' losses</i> &nbsp; <span class=muted>'+(a.length-n)+' remakes excluded</span>'
+g=a.filter(m=>m.result!=='remake');if(tab==='Recommendations'){coach();return}let n=g.length,w=wins(g)
+$('summary').innerHTML='<legend>Jhin &nbsp; / &nbsp; Ranked solo • duo</legend><h1>'+(n?(w*100/n).toFixed(2)+'%':'Atelier')+'</h1><p>'+(n?'Win rate · '+n+' decided games':'Import your Atelier JSON to begin')+'</p><i>● '+w+' wins</i> &nbsp; <i class=loss>● '+(n-w)+' losses</i> &nbsp; <span class=muted>'+(a.length-n)+' remakes excluded</span><div style="margin-top:18px"><button onclick="change(5)">View recommendations ↗</button></div>'
 $('stats').innerHTML=[['Overall KDA',fmt((sum(g,'kills')+sum(g,'assists'))/Math.max(1,sum(g,'deaths'))),kda],['CS / min',fmt(sum(g,'cs')/sum(g,'duration')),csp],['Avg. kills',fmt(sum(g,'kills')/n),m=>m.kills],['Avg. duration',fmt(sum(g,'duration')/n)+' min',m=>m.duration]].map(([name,value,fn])=>'<article><small>'+name+'</small><b>'+(n?value:'—')+'</b>'+spark(g.slice(0,20).reverse().map(fn))+'<sub>Last '+Math.min(n,20)+' games · oldest first</sub></article>').join('')
 draw();panel()}
 function panel(){
@@ -188,6 +192,91 @@ function editRow(i,match=false){
  $('detail').close();init(data);saveView('Saved.')
  }
  $('detail').showModal()
+}
+
+const eligible=m=>['win','loss'].includes(m.result)&&m.duration>0&&[m.kills,m.deaths,m.assists,m.cs].every(x=>Number.isFinite(x)&&x>=0)
+const avg=(ms,fn)=>ms.length?ms.reduce((s,m)=>s+fn(m),0)/ms.length:0
+const deathPace=m=>30*m.deaths/m.duration
+const ratio=ms=>(sum(ms,'kills')+sum(ms,'assists'))/Math.max(1,sum(ms,'deaths'))
+function compareLoss(m,history){
+ const past=history.filter(x=>eligible(x)&&x.ts<m.ts&&Math.abs(x.duration-m.duration)<=5).sort((x,y)=>y.ts-x.ts)
+ const same=past.filter(x=>x.accountId===m.accountId)
+ const pooled=same.length<5,ref=(pooled?past:same).slice(0,30)
+ if(ref.length<5)return {m,count:ref.length,pooled,ready:false}
+ const farm=avg(ref,csp),pace=avg(ref,deathPace),normal=ratio(ref)
+ const gap=Math.round(farm*m.duration)-m.cs
+ return {m,ready:true,pooled,count:ref.length,farm,pace,normal,gap,slow:farm-csp(m)>=.4,unsafe:deathPace(m)>=pace+1&&m.deaths>=2,low:kda(m)<normal*.8}
+}
+const exercises={
+ safety:['Stay alive through the reload','Before you fire your fourth shot, pick a retreat path. Move back while reloading and wait for the enemy engage spell before stepping in again.','Review your first death. Pause five seconds earlier and identify the last safe position.'],
+ farm:['Protect the next wave','Before rotating, check which lane is pushing toward you. Catch a safe wave before joining a fight that can wait.','In lane, prepare low-health minions for Dancing Grenade. Before recalling, check whether you can safely push the wave into the tower.'],
+ follow:['Contribute from range','Watch for a teammate to land damage, then use Deadly Flourish to follow up from range. Close the gap only when you have a clear exit.','Review one fight you arrived late to. Check when you could have started moving without giving up a full wave.'],
+ review:['Review the turning point','None of the three practice flags stood out. Review the last contested objective and check your position before the fight began.','Choose one decision to repeat and one to change. The scoreboard alone cannot explain the loss.'],
+ learn:['Build a baseline','Record more games of similar length. For now, pick a safe position before each reload and track your farm at ten minutes.','The coach needs five earlier games within five minutes of this game’s length.']
+}
+function focusFor(items){
+ const ready=items.filter(x=>x.ready),count=k=>ready.filter(x=>x[k]).length
+ if(!ready.length)return 'learn'
+ const risk=count('unsafe'),farm=count('slow')
+ if(risk&&risk>=farm)return 'safety'
+ if(farm)return 'farm'
+ return count('low')?'follow':'review'
+}
+function missionPlan(history,scope){
+ let sample=history.filter(eligible).filter(m=>!scope||m.accountId==scope).sort((a,b)=>b.ts-a.ts).slice(0,20)
+ if(sample.length<5)sample=history.filter(eligible).sort((a,b)=>b.ts-a.ts).slice(0,20)
+ return {scope,started:Date.now(),farm:sample.length?Math.max(1,Math.round((avg(sample,csp)+.2)*10)/10):6,limit:sample.length?Math.max(1,Math.floor(avg(sample,deathPace)-.01)):5}
+}
+function missionResults(plan,history){
+ const games=history.filter(m=>eligible(m)&&(!plan.scope||m.accountId==plan.scope)&&m.ts>plan.started).sort((a,b)=>a.ts-b.ts).slice(0,5)
+ const tasks=[['Farm consistently',fmt(plan.farm)+' CS/min or better · '+Math.ceil(plan.farm*30)+' CS in 30 min',3,m=>csp(m)+1e-8>=plan.farm],
+ ['Limit deaths','At most '+plan.limit+' deaths per 30 min, scaled to game length',3,m=>deathPace(m)<=plan.limit+1e-8],
+ ['Perfect game','Finish a full game with zero deaths',1,m=>m.deaths===0]]
+ return {games,tasks:tasks.map(([title,detail,goal,test])=>({title,detail,goal,hits:games.filter(test).length,checks:games.map(test)}))}
+}
+function beginMissions(){
+ const scope=$('account').value,plan=missionPlan(data.matches,scope)
+ if(!data.coachPlans||!Array.isArray(data.coachPlans))data.coachPlans=[]
+ data.coachPlans.push(plan);saveView('Five-game challenge started.');coach()
+}
+function missionCard(){
+ const scope=$('account').value,plans=(Array.isArray(data.coachPlans)?data.coachPlans:[]).filter(p=>p?.scope===scope&&Number.isFinite(p.started)&&Number.isFinite(p.farm)&&Number.isInteger(p.limit)),current=plans.at(-1)
+ const plan=current||missionPlan(data.matches,scope),{games,tasks}=missionResults(plan,data.matches),finished=games.length===5
+ const name=scope?data.accounts.find(a=>a.id==scope)?.name:'All accounts'
+ return `<article class=missions><div class=between><h2>Personal missions</h2><small>${games.length} / 5 games</small></div>
+ <div class=scope>${esc(name)} · ${current?(finished?'Completed set':'In progress'):'Next five games'}</div>
+ ${tasks.map(t=>`<div class=task><div class=ring style="--pct:${Math.min(100,100*t.hits/t.goal)}%"><b>${t.hits>=t.goal?'✓':t.hits+'/'+t.goal}</b></div><div><strong>${t.title}</strong><sub>${t.detail}</sub><div class=ticks>${Array.from({length:5},(_,i)=>'<span class="'+(i>=games.length?'':t.checks[i]?'hit':'miss')+'" title="Game '+(i+1)+' · '+(i>=games.length?'Upcoming':t.checks[i]?'Met':'Missed')+'"></span>').join('')}</div></div></div>`).join('')}
+ ${!current||finished?'<button class=begin onclick="beginMissions()">'+(finished?'Start another set':'Start next 5 games')+' ↗</button>':'<p>Started '+esc(fullDate(current.started))+'. Sync or add games to update your progress.</p>'}
+ ${games.length?`<details><summary>Game-by-game progress</summary>${games.map((m,i)=>`<p>${i+1} · ${esc(m.enemy||'Unknown')} · ${fmt(m.duration)} min<br><span class="${tasks[0].checks[i]?'achieved':''}">${m.cs} / ${Math.ceil(plan.farm*m.duration-1e-8)} CS</span> · <span class="${tasks[1].checks[i]?'achieved':''}">${m.deaths} deaths (max ${Math.floor(plan.limit*m.duration/30+1e-8)})</span>${m.deaths===0?' · Perfect':''}</p>`).join('')}</details>`:''}
+ <sub>Goals stay fixed once started. Wins and losses count across patches. Remakes are excluded.</sub>
+ ${plans.length>1?'<details><summary>Previous sets</summary>'+plans.slice(0,-1).reverse().map(p=>'<p>'+esc(fullDate(p.started))+' · '+missionResults(p,data.matches).tasks.filter(t=>t.hits>=t.goal).length+' of 3 missions met</p>').join('')+'</details>':''}</article>`
+}
+let selectedLoss=0
+function coach(){
+ const reviews=g.filter(m=>eligible(m)&&m.result==='loss').slice(0,5).map(m=>compareLoss(m,data.matches))
+ const ready=reviews.filter(x=>x.ready),focus=focusFor(reviews),[title,tip]=exercises[focus]
+ const cards=[['safety','Deaths / 30 min',x=>deathPace(x.m),'pace','unsafe'],['farm','CS / min',x=>csp(x.m),'farm','slow'],['follow','KDA',x=>kda(x.m),'normal','low']]
+ const problem=cards.find(c=>c[0]===focus)
+ const reason=problem?ready.filter(x=>x[problem[4]]).length+' of '+ready.length+' comparable losses had '+({safety:'more deaths than usual.',farm:'a slower farming pace.',follow:'a lower KDA than usual.'})[focus]:''
+ if(selectedLoss>=reviews.length)selectedLoss=0
+ $('main').innerHTML=`<div class="wide coaching"><div class=between><h2>Recommendations</h2><small>${reviews.length} recent losses · ${ready.length} comparable</small></div>
+ <div class=coachgrid><div class=coachleft>
+ <article class=focus><legend>Next game · ${esc($('account').selectedOptions[0]?.textContent)}</legend>
+ <h2>${reviews.length?title:'No losses in this selection'}</h2>
+ <p>${reviews.length?reason+' '+tip:'Choose a wider match filter or start a personal mission. Sync or import your match history to get advice.'}</p>
+ ${ready.length?'<div class=bench>'+cards.map(([id,label,fn,key,flag])=>`<div><small>${label}</small><b>${fmt(avg(ready,fn))}</b><sub>Usual ${fmt(avg(ready,x=>x[key]))}</sub><div class=marks>${reviews.map(x=>'<span class="'+(!x.ready?'':x[flag]?'warn':'ok')+'"></span>').join('')}</div></div>`).join('')+'</div><sub>One mark per loss, newest first. Coral marks a practice opportunity. Gray means insufficient history.</sub>':''}
+ </article>
+ ${reviews.length?`<article><div class=between><h2>Loss review</h2><small>Choose a game</small></div><div class=pick>${reviews.map(({m},i)=>`<button class="${selectedLoss===i?'active':''}" onclick="selectedLoss=${i};coach()"><b>${esc(m.enemy||'Unknown')}</b><sub>${date(m.ts)}</sub></button>`).join('')}</div>${reviewCard(reviews[selectedLoss])}</article>`:''}
+ </div>${missionCard()}</div>
+ <details><summary>How the coach compares games</summary><p>We review up to five losses in your current filters. Each loss uses up to 30 earlier games within five minutes of its length, including wins and losses across patches. With fewer than five on that account, we use the whole roster. We skip comparisons with fewer than five examples. The three figures average comparable losses and their individual benchmarks.</p><p>Practice flags appear at 0.4 CS/min below average, one extra death per 30 minutes with at least two deaths, or KDA below 80% of your usual ratio. Zero deaths use a divisor of one. These are coaching prompts, not proof of what caused a loss. Missions use up to 20 recent games, adding 0.2 CS/min and aiming just below your average death rate. With fewer than five account games we use the full roster.</p></details></div>`
+}
+function reviewCard(x){
+ const {m}=x,focus=focusFor([x]),a=data.accounts.find(a=>a.id==m.accountId)
+ const advice=[x.unsafe?'At your usual pace, aim for '+Math.floor(x.pace*m.duration/30)+' or fewer deaths in a game this long.':'',x.slow?'Your usual pace would give you about '+(m.cs+x.gap)+' CS here, '+x.gap+' more than you recorded.':''].filter(Boolean)
+ return `<div class="between facts"><b>${esc(a?.name)} · ${fmt(m.duration)} min</b><b>${m.kills} / ${m.deaths} / ${m.assists} · ${m.cs} CS</b></div>
+ <sub>${x.count} earlier games within ±5 min · ${x.pooled?'Roster comparison':'Same account'}</sub>
+ ${x.ready?`<sub>CS/min ${fmt(csp(m))} vs ${fmt(x.farm)} usual · KDA ${fmt(kda(m))} vs ${fmt(x.normal)} usual</sub>`:''}
+ <p>${advice.join(' ')} ${exercises[focus][2]}</p><button onclick="show(${g.indexOf(m)})">Match details ↗</button>`
 }
 
 const storeName='jhin_atelier_v4',localOrigin='https://atelier-riot-horu.famouspeony8192.chatgpt.site'

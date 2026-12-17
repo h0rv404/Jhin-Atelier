@@ -169,12 +169,58 @@ dialog.recap::backdrop{background:#030609d9;backdrop-filter:blur(5px)}
 .rcGear,.rcPerks{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-top:14px}.rcItem,.rcPerks>div{display:flex;flex-direction:column;align-items:center;gap:7px;text-align:center;color:#d5deea;font-size:12px;line-height:1.35}.rcIcon{width:45px;height:45px;border:1px solid #687484;border-radius:6px;display:grid;place-items:center;box-shadow:0 3px 9px #0006}.rcGear>span{grid-column:1/-1;color:#b7c6d6}
 .rcPaths{display:grid;grid-template-columns:2fr 1fr;gap:16px;margin:12px 0}.rcPerks{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:9px}.rcPaths>div+div .rcPerks{grid-template-columns:1fr 1fr}.rcPerks .perk{width:40px;height:40px}.rcShards,.rcFoot{flex-wrap:wrap}.rcShards{justify-content:flex-start;gap:14px;font-size:12px;color:#c6d1e2;border-top:1px solid #2a3442;padding-top:12px}.rcFoot{font-size:11px;line-height:1.4}
 @media(max-width:720px){.rcReview{grid-template-columns:1fr;gap:15px}.rcReview>:last-child{padding:14px 0 0;border:0;border-top:1px solid #303946}.rcBody,.rcTop,.rcBox,.rcHero,.rcMetrics{padding:12px}.rcChamp,.rcChamp:last-child{flex-direction:column;text-align:center;gap:4px}.rcChamp strong{font-size:14px}.rcLane{gap:5px;grid-template-columns:1fr 1fr 20px 1fr}.rcChamp .face{width:42px;height:42px}.rcScore{grid-template-columns:1.3fr 1fr}.rcScore strong{font-size:21px}.rcGear{grid-template-columns:repeat(4,minmax(0,1fr))}.rcPaths{grid-template-columns:1fr}.rcPaths>div+div .rcPerks{grid-template-columns:repeat(4,minmax(0,1fr))}.rcTop h2{font-size:23px}.rcNav{gap:4px}.rcNav button{padding:7px}.rcMetrics>div{min-width:115px}.rcWrap small{letter-spacing:.4px;font-size:9px}.rcShards{gap:8px}.rcTop h2 span{font-size:11px}.rcItem,.rcPerks>div{font-size:11px}}
+#summary.rankBlock{display:flex;flex-direction:column;text-align:center;justify-content:center;gap:5px;min-height:322px;padding:14px;overflow-wrap:anywhere}
+#summary.rankBlock .crest{width:165px;max-width:85%;height:148px;filter:drop-shadow(0 8px 18px #64bfef44)}
+#summary.rankBlock .face{margin:15px 0;border-radius:50%}
+#summary.rankBlock strong{font-size:30px;margin:6px 0}
+#summary.rankBlock b{font:600 16px var(--mono)}
+#summary.rankBlock sub{color:#dae2ee;font:13px var(--mono);margin-top:8px}
+#summary.rankBlock #switchModel{margin:9px auto 0}
+body:not(.withModel) #summary.rankBlock{align-items:flex-start;text-align:left;padding-left:7%}
+body:not(.withModel) #summary.rankBlock #switchModel{margin-left:0}
+#formPanel>.winSummary{padding:14px 20px;display:grid;gap:8px;background:linear-gradient(110deg,#27344550,transparent)}
+.winSummary h1{font:600 clamp(36px,3.3vw,55px)/1 Arial;letter-spacing:-2px;margin:0}
+.winSummary h1 span{font-size:.6em;color:#bbc5d2;vertical-align:top}
+.winSummary p{margin:0;color:#d6deeb;font-size:13px}
+.winSummary .winSplit{height:4px;background:var(--loss);overflow:hidden;border-radius:3px}
+.winSummary .winSplit div{height:100%;background:var(--win)}
+.winSummary .between{font:12px var(--mono);gap:4px}
+.winSummary button{justify-self:start;font-size:12px;padding:8px 10px}
+.winSummary .muted{font-size:11px}
+#overviewRecap{margin:12px 0;scroll-margin-top:12px;border-radius:6px;overflow:hidden}
+body.compact #overviewRecap,#overviewRecap:empty{display:none}
+#overviewRecap .rcWrap{border:1px solid var(--line);background:#0c1016}
+#overviewRecap .rcTop{position:static}
+#overviewRecap .rcBody{padding:12px}
+#overviewRecap .rcBody>*{min-width:0}
+#overviewRecap .rcFoot,#overviewRecap .rcMetrics{grid-column:1/-1}
+#overviewRecap .rcNav button:focus-visible{outline:2px solid white}
+@media(min-width:1160px){
+ #overviewRecap .rcBody{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #overviewRecap .rcReview{grid-row:1;grid-column:2;gap:14px;padding:16px}
+ #overviewRecap .rcReview>:last-child{padding-left:14px}
+ #overviewRecap .rcReview h3{font-size:17px}
+ #overviewRecap .rcReview p{font-size:13px}
+ #overviewRecap .rcHero,#overviewRecap .rcBuild{display:flex;flex-direction:column;justify-content:space-evenly}
+ #overviewRecap .rcLane{gap:9px}
+ #overviewRecap .rcChamp{gap:8px}
+ #overviewRecap .rcChamp .face{width:48px;height:48px}
+ #overviewRecap .rcChamp strong{font-size:16px}
+ #overviewRecap .rcScore strong{font-size:22px}
+ #overviewRecap .rcGear{gap:5px}
+ #overviewRecap .rcItem,#overviewRecap .rcPerks>div{font-size:11px}
+ #overviewRecap .rcBuild{justify-content:flex-start}
+ #overviewRecap .rcBuild .rcGear{margin:auto 0;padding:18px 0}
+ #overviewRecap .rcIcon{width:clamp(38px,3.4vw,48px);height:auto;aspect-ratio:1}
+}
+@media(max-width:850px){#summary.rankBlock{min-height:280px}#summary.rankBlock .crest{height:110px;width:126px}}
+@media(max-width:560px){#overviewRecap .rcTop{flex-wrap:wrap}#overviewRecap .rcBody{padding:7px;gap:7px}#overviewRecap .rcNav{width:100%;justify-content:flex-start}#overviewRecap .rcNav button:last-child{margin-left:auto}}
 </style>
 <header><em>IV</em><strong>Jhin Atelier</strong><button class=push id=sync style="color:var(--win)">↻ Sync Riot · All accounts</button><button id=download>Export</button><label>↑ Import JSON<input type=file hidden id=file accept=".json"></label></header>
 <nav><div id=tabs></div><select class=push aria-label=Account id=account></select><select aria-label=Patch id=patch></select><select aria-label=Period id=period><option value=0>All games</option><option value=20>Last 20</option><option value=50>Last 50</option></select></nav>
 <div id=msg role=status></div>
-<section id=hero><div id=cover></div><div class=summary id=summary></div><div id=jhinStage><div id=stageView></div><a target="_blank" rel="noopener noreferrer" href="https://modelviewer.lol/model-viewer?id=202037" title="Open full model on Khada"><b>3D</b> Dark Cosmic Erasure Jhin <span aria-hidden=true>↗</span></a></div><div id=plot><div class=between><legend>Match history</legend><select id=viewMode aria-label="Chart type"><option>Timeline</option><option>Constellation</option></select><select id=metric aria-label="Chart metric"><option>KDA</option><option>CS / min</option><option>Duration</option><option>Kills</option></select></div><canvas aria-label="Match history. Select a bar or point for details. Drag the constellation to rotate. All games also appear in Matches."></canvas><div id=tip></div></div></section>
-<div id=formPanel></div><div id=stats></div><div id=main></div><dialog id=detail></dialog>
+<section id=hero><div id=cover></div><div class="summary rankBlock" id=summary></div><div id=jhinStage><div id=stageView></div><a target="_blank" rel="noopener noreferrer" href="https://modelviewer.lol/model-viewer?id=202037" title="Open full model on Khada"><b>3D</b> Dark Cosmic Erasure Jhin <span aria-hidden=true>↗</span></a></div><div id=plot><div class=between><legend>Match history</legend><select id=viewMode aria-label="Chart type"><option>Timeline</option><option>Constellation</option></select><select id=metric aria-label="Chart metric"><option>KDA</option><option>CS / min</option><option>Duration</option><option>Kills</option></select></div><canvas aria-label="Match history. Select a bar or point for details. Drag the constellation to rotate. All games also appear in Matches."></canvas><div id=tip></div></div></section>
+<div id=formPanel></div><div id=stats></div><div id=overviewRecap role=region aria-label="Selected match recap"></div><div id=main></div><dialog id=detail></dialog>
 <footer>Solo / Duo · Browser storage · Export backups regularly. <button id=forget>Clear saved data</button> <span class=legal>Jhin Atelier is not endorsed by Riot Games and does not reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</span></footer>
 <dialog id=connect><button style="float:right" onclick="this.parentNode.close()">Close</button><legend>Private development</legend><h2>Sync Riot</h2>
 <p>1. Import an Atelier backup for existing accounts, or add one below.</p>
@@ -262,18 +308,26 @@ function rankLeader(){
  return {a,r,order:DIVISIONS.indexOf(r.rank)*10000+(r.lp??-1)}
  }).sort((a,b)=>b.order-a.order)[0]
 }
-function formPanel(){
+function formPanel(remakes){
  const recent=g.slice(0,20),count=wins(recent),leader=rankLeader(),latest=g[0]
  const heading=$('account').value?'Current division':'Highest current division'
  const badge=leader?crest(leader.r.rank):face('Jhin')
- $('formPanel').innerHTML=`<div class=rankBlock>${badge}<div><small>${heading}</small>
+ const n=g.length,w=wins(g)
+ $('summary').innerHTML=`<small>${heading}</small>${badge||face('Jhin')}<div>
  <strong>${esc(leader?.r.rank||'Unranked')}</strong><b>${leader?.r.lp!=null?esc(leader.r.lp)+' LP'+(leader.r.estimated?' est.':''):'LP unavailable'}</b>
- <sub>${esc(leader?.a.riotId||leader?.a.name||'No account selected')}</sub></div></div>
+ <sub>${esc(leader?.a.riotId||leader?.a.name||'No account selected')}</sub></div>
+ <button id=switchModel onclick="toggleModel()">${modelEnabled?(supportsModel()?'Use portrait':'WebGL 2 unavailable · Retry 3D'):'Show Jhin in 3D'}</button>`
+ $('formPanel').innerHTML=`<div class=winSummary><legend>Jhin · Ranked solo / duo</legend>
+ <h1>${n?(w*100/n).toFixed(2)+'<span>%</span>':'Atelier'}</h1>
+ <p>${n?'Win rate · '+n+' decided games':'Import your Atelier JSON to begin'}</p>
+ ${n?'<div class=winSplit><div style="width:'+wr(g)+'%"></div></div>':''}
+ <div class=between><i>● ${w} wins</i><i class=loss>● ${n-w} losses</i><span class=muted>${remakes} remakes excluded</span></div>
+ <button onclick="change(5)">View recommendations <span class=out aria-hidden=true></span></button></div>
  <div class=recentForm><div class=between><small>Recent form · ${recent.length?fmt(wr(recent))+'%':'—'}</small><b><i>${count}W</i> / <i class=loss>${recent.length-count}L</i></b></div>
- <div class=tiles>${recent.slice().reverse().map((m,j)=>`<button class="tile ${m.result}" onclick="show(${recent.length-j-1})" aria-label="${esc(m.result+' vs '+(m.enemy||'Unknown')+' on '+date(m.ts))}" title="${esc([m.enemy,date(m.ts),[m.kills,m.deaths,m.assists].join('/')].join(' · '))}">${face(m.enemy)}<b>${m.result==='win'?'W':'L'}</b></button>`).join('')}</div>
+ <div class=tiles>${recent.slice().reverse().map((m,j)=>`<button class="tile ${m.result}" onclick="overviewGame(${recent.length-j-1},true)" aria-label="${esc(m.result+' vs '+(m.enemy||'Unknown')+' on '+date(m.ts))}" title="${esc([m.enemy,date(m.ts),[m.kills,m.deaths,m.assists].join('/')].join(' · '))}">${face(m.enemy)}<b>${m.result==='win'?'W':'L'}</b></button>`).join('')}</div>
  <sub>${recent.length?'Lane opponents · Oldest → newest':'No decided matches in this selection'}</sub></div>
  <div class=lastSetup><small>Latest setup</small>
- ${latest?`<button onclick="show(0)" class=setupBtn><b>${esc(latest.keystone||'View match')}</b>${runeStrip(latest)||'<sub>No rune icons recorded</sub>'}</button>`:'<p>Import or sync a match</p>'}
+ ${latest?`<button onclick="overviewGame(0,true)" class=setupBtn><b>${esc(latest.keystone||'View match')}</b>${runeStrip(latest)||'<sub>No rune icons recorded</sub>'}</button>`:'<p>Import or sync a match</p>'}
  <button class=openDex onclick="openDex()">Champion &amp; rune codex <span class=out aria-hidden=true></span></button></div>`
 }
 function openDex(){
@@ -537,9 +591,8 @@ $('tabs').innerHTML=tabs.map((t,i)=>'<button class="'+(t===tab?'active':'')+'" o
 document.body.classList.toggle('coach',tab==='Recommendations');document.body.classList.toggle('accounts',tab==='Accounts');document.body.classList.toggle('runebook',tab==='Runes');if(tab==='Runes'){bookR();return}if(tab==='Accounts'){roster();return}
 let a=data.matches.filter(m=>(!$('account').value||m.accountId==$('account').value)&&(!$('patch').value||m.patch==$('patch').value)).sort((a,b)=>b.ts-a.ts).slice(0,+$('period').value||Infinity)
 g=a.filter(m=>m.result!=='remake');if(tab==='Recommendations'){coach();return}let n=g.length,w=wins(g)
-$('summary').innerHTML='<legend>Jhin &nbsp; / &nbsp; Ranked solo • duo</legend><h1>'+(n?(w*100/n).toFixed(2)+'<span>%</span>':'Atelier')+'</h1><p>'+(n?'Win rate · '+n+' decided games':'Import your Atelier JSON to begin')+'</p><i>● '+w+' wins</i> &nbsp; <i class=loss>● '+(n-w)+' losses</i> &nbsp; <span class=muted>'+(a.length-n)+' remakes excluded</span><div style="margin-top:18px"><button onclick="change(5)">View recommendations <span class="out" aria-hidden="true"></span></button><button id=switchModel onclick="toggleModel()">'+(modelEnabled?(supportsModel()?'Use portrait':'WebGL 2 unavailable · Retry 3D'):'Show Jhin in 3D')+'</button></div>'
 $('stats').innerHTML=[['Overall KDA',fmt((sum(g,'kills')+sum(g,'assists'))/Math.max(1,sum(g,'deaths'))),kda],['CS / min',fmt(sum(g,'cs')/sum(g,'duration')),csp],['Avg. kills',fmt(sum(g,'kills')/n),m=>m.kills],['Avg. duration',fmt(sum(g,'duration')/n)+' min',m=>m.duration]].map(([name,value,fn],i)=>'<article><span class=num>0'+(i+1)+'</span><small>'+name+'</small><b>'+(n?value:'—')+'</b>'+spark(g.slice(0,20).reverse().map(fn),'#ff4054',i)+'<sub>'+trendLabel()+'</sub></article>').join('')
-if(tab==='Overview')formPanel();draw();panel()}
+if(tab==='Overview'){formPanel(a.length-n);overviewGame(0)}draw();panel()}
 function panel(){
 let h='',wide=tab!=='Overview'
 if(tab==='Ranks'){
@@ -618,26 +671,38 @@ function recapMetrics(m){
  }).join('')
  return html?`<div class=rcMetrics>${html}</div>`:''
 }
+function overviewGame(i,jump=false){
+ const box=$('overviewRecap')
+ if(!g[i]){box.innerHTML='';return}
+ box.innerHTML=recapMarkup(i,true)
+ if(jump)box.scrollIntoView?.({block:'start'})
+}
 function show(i){
- const m=g[i],d=$('detail')
+ const d=$('detail')
+ if(!g[i])return
+ d.classList.remove('rModal','codex');d.classList.add('recap')
+ d.onclose=()=>d.classList.remove('recap')
+ d.innerHTML=recapMarkup(i,false)
+ if(!d.open)d.showModal()
+ d.scrollTop=0
+}
+function recapMarkup(i,inline){
+ const m=g[i]
  if(!m)return
  const a=data.accounts.find(x=>x.id==m.accountId),won=m.result==='win'
  const lane=[['First item',m.lane?.firstItem?.name],['10 min',laneAt(m,10)],['15 min',laneAt(m,15)]].filter(r=>r[1])
- d.classList.remove('rModal','codex');d.classList.add('recap')
- d.onclose=()=>d.classList.remove('recap')
- d.innerHTML=`<div class="rcWrap ${won?'rcWin':''}">
- <div class=rcTop><div><small>Match recap · ${date(m.ts)} · Patch ${esc(m.patch||'—')}</small><h2>${won?'Victory':'Defeat'} <span>${fmt(m.duration)} min</span></h2></div><div class=rcNav><button aria-label="Newer match" title="Newer match" ${i===0?'disabled':''} onclick="show(${i-1})">←</button><button aria-label="Older match" title="Older match" ${i===g.length-1?'disabled':''} onclick="show(${i+1})">→</button><button onclick="this.closest('dialog').close()">Close</button></div></div>
+ const nav=inline?'overviewGame':'show'
+ return `<div class="rcWrap ${won?'rcWin':''}">
+ <div class=rcTop><div><small>${inline?(i===0?'Latest match':'Match '+(i+1)+' of '+g.length):'Match recap'} · ${date(m.ts)} · Patch ${esc(m.patch||'—')}</small><h2>${won?'Victory':'Defeat'} <span>${fmt(m.duration)} min</span></h2></div><div class=rcNav><button aria-label="Newer match" title="Newer match" ${i===0?'disabled':''} onclick="${nav}(${i-1})">←</button><button aria-label="Older match" title="Older match" ${i===g.length-1?'disabled':''} onclick="${nav}(${i+1})">→</button>${inline?`<button onclick="show(${i})">Expand ↗</button>`:`<button onclick="this.closest('dialog').close()">Close</button>`}</div></div>
  <div class=rcBody><div class=rcHero>
  <div class=rcLane>${recapChampion('Jhin','You')}${recapChampion(m.support,'Support')}<span class=rcVs>VS</span>${recapChampion(m.enemy,'Opponent')}</div>
  <div class=rcScore><div><small>Kills / Deaths / Assists</small><strong>${m.kills} <em>/</em> <span>${m.deaths}</span> <em>/</em> ${m.assists}</strong></div><div><small>KDA</small><strong>${m.deaths?kda(m).toFixed(2):'Perfect'}</strong></div><div><small>Farm</small><strong>${m.cs} <em>CS</em></strong></div><div><small>CS / min</small><strong>${m.duration?fmt(csp(m)):'—'}</strong></div></div>
  </div>${recapMetrics(m)}${recapReview(m)}
- <div class=rcBox><div class=rcLine><h3>Final inventory</h3><small>Slot order</small></div><div class=rcGear>${finalItems(m)}</div></div>
+ <div class="rcBox rcBuild"><div class=rcLine><h3>Final inventory</h3><small>Slot order</small></div><div class=rcGear>${finalItems(m)}</div></div>
  <div class=rcBox>${recapRunes(m,i)}</div>
  ${lane.length?`<div class=rcBox><h3>Lane checkpoints</h3>${lane.map(([t,v])=>`<p>${t} · ${esc(v)}</p>`).join('')}</div>`:''}
  ${m.note?`<div class=rcBox><small>Notes</small><p>${esc(m.note)}</p></div>`:''}
  <div class=rcFoot><span>Account · ${esc(a?.name||a?.riotId||'Unknown')} ${esc(a?.region||'')}</span><span>Match · ${esc(m.matchId||'—')}</span></div></div></div>`
- if(!d.open)d.showModal()
- d.scrollTop=0
 }
 const cv=document.querySelector('canvas'),ctx=cv.getContext('2d')
 let yaw=.4,tilt=.53,points=[],start,drag

@@ -219,8 +219,6 @@ body.compact #duoHome{display:none}
 #duoHome{margin:12px 0}
 .duoBox{grid-column:1/-1;padding:20px;background:linear-gradient(120deg,#171e27,#0e1117);min-width:0}
 .duoBox h2,.duoBox h3{margin:0 auto 0 0}.duoBox .between{margin-bottom:14px}
-.duoControls{display:flex;gap:3px}.duoControls button{font-size:12px;padding:8px 11px}
-.duoControls [aria-pressed=true]{background:#37202a;border-color:#b14053;color:white}
 .duoPicks,.duoHighlights{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;margin:10px 0 14px}
 .duoPick,.duoHighlights>div{background:#161d26;border:1px solid #303a48;text-align:left;min-width:0;padding:13px 10px;border-radius:5px}
 .duoPick{display:flex;align-items:center;gap:9px;white-space:normal}.duoPick>div{min-width:0;overflow-wrap:anywhere}
@@ -235,7 +233,6 @@ body.compact #duoHome{display:none}
 .duoScroll th{font:11px var(--mono);text-transform:uppercase;color:#bac4d3}
 .duoScroll button{background:none;border:0;text-align:left;padding:2px}.duoScroll tr:hover{background:#ffffff08}.duoBar{height:4px;background:#424751;margin-top:5px}.duoBar div{background:var(--win);height:100%}
 .duoGames button{display:grid;grid-template-columns:20px 34px 1fr 34px 1fr auto;width:100%;gap:10px;align-items:center;text-align:left;white-space:normal;margin-bottom:6px}
-#historyLabel{display:flex;align-items:center;gap:9px;background:none;color:#edf2fc;border:none;padding:10px 0;font:13px Arial;cursor:pointer}#historyLabel[hidden]{display:none}#historyLabel input{width:auto}
 @media(max-width:1330px){.duoPicks{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:900px){.duoPicks{grid-template-columns:1fr 1fr}}
 @media(max-width:600px){.duoPicks,.duoHighlights{grid-template-columns:1fr}.duoBox{padding:12px}.duoGames button{grid-template-columns:14px 1fr 1fr auto;gap:6px;font-size:11px}.duoGames .face{display:none}.duoGames span{overflow-wrap:anywhere}}
@@ -252,7 +249,7 @@ body.compact #duoHome{display:none}
 <div id=newAccount><p><input id=riotId placeholder="Riot ID#tag" aria-label="Riot ID"> <select id=server aria-label=Region><option>LAN</option><option>LAS</option><option>NA</option><option>BR</option><option>EUW</option><option>EUNE</option><option>TR</option><option>RU</option><option>KR</option><option>JP</option><option>OCE</option><option>SEA</option><option>TW</option><option>VN</option><option>ME</option></select></p></div>
 <p>2. Open your private connection. Save one encrypted development key for every account, then press Sync all. Replace only the key when it expires.</p>
 <button id=start>Connect Riot once <span class="out" aria-hidden="true"></span></button>
-<label id=historyLabel><input type=checkbox id=historyOnly>Support history only · Look up missing players in saved games, 10 at a time</label><p id=syncStatus role=status></p>
+<p id=syncStatus role=status></p>
 <sub>Keep both tabs open. If sign-in disconnects the tabs, close the private tab and open it again here. You can also import your backup directly in the <a href="https://atelier-riot-horu.famouspeony8192.chatgpt.site" target="_blank" rel="noopener">private dashboard</a>.</sub></dialog><style>a{color:var(--gold)}#msg{font-size:13px;margin-bottom:12px}#start{background:var(--gold);color:#111}#connect h2{margin-top:10px}</style><script>
 const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),fmt=n=>Number.isFinite(n)?n.toFixed(1):'—',date=t=>new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'2-digit',timeZone:'America/Lima'}),sum=(a,k)=>a.reduce((s,m)=>s+Number(m[k]||0),0),wins=a=>a.filter(m=>m.result==='win').length,wr=a=>100*wins(a)/a.length,kda=m=>(m.kills+m.assists)/Math.max(1,m.deaths),csp=m=>m.cs/m.duration,opts=a=>a.map(x=>'<option>'+esc(x)+'</option>').join('')
 let data={"accounts":[],"matches":[]},g=[],tab=({support:'Support',runes:'Runes',recommendations:'Recommendations',accounts:'Accounts',ranks:'Ranks',analysis:'Analysis',matches:'Matches'})[location.hash.slice(1)]||'Overview',page=0,search='',group='enemy'
@@ -608,35 +605,30 @@ function toggleModel(){
  render()
 }
 
-let duoMode='champion',duoSort='wins',duoMin=1,duoRows=[]
-function duoGroups(games,mode){
+let duoSort='wins',duoMin=1,duoRows=[]
+function duoGroups(games){
  const map=new Map()
  for(const m of games){
   if(!['win','loss'].includes(m.result))continue
   const champ=String(m.support||'').trim(),key=normChamp(champ)
-  const player=String(m.supportRiotId||'').trim()
-  if(mode==='player'?!player:(!key||['na','unknown','none'].includes(key)))continue
-  const id=mode==='player'?(m.supportKey||player.toLowerCase()):key
-  if(!map.has(id))map.set(id,{name:mode==='player'?player:champions.get(key)?.name||champ,games:[],pool:new Map()})
-  const row=map.get(id)
-  row.games.push(m)
-  if(champ)row.pool.set(champ,(row.pool.get(champ)||0)+1)
+  if(!key||['na','unknown','none'].includes(key))continue
+  if(!map.has(key))map.set(key,{name:champions.get(key)?.name||champ,champ,games:[]})
+  map.get(key).games.push(m)
+
+
+
+
  }
- return [...map.values()].map(r=>({...r,champ:[...r.pool].sort((a,b)=>b[1]-a[1])[0]?.[0],w:wins(r.games),n:r.games.length,rate:wr(r.games)})).sort((a,b)=>b.w-a.w||b.rate-a.rate||a.name.localeCompare(b.name))
-}
-function duoControls(){
- return `<div class=duoControls>${['champion','player'].map((v,i)=>`<button aria-pressed="${duoMode===v}" onclick="duoMode='${v}';duoDraw()">${i?'Players':'Champions'}</button>`).join('')}</div>`
+ return [...map.values()].map(r=>({...r,w:wins(r.games),n:r.games.length,rate:wr(r.games)})).sort((a,b)=>b.w-a.w||b.rate-a.rate||a.name.localeCompare(b.name))
 }
 function duoPicks(rows){
  return rows.slice(0,5).map((r,i)=>`<button class=duoPick onclick="duoOpen(${i})"><span class=duoNum>0${i+1}</span>${face(r.champ)}<div><strong>${esc(r.name)}</strong><sub>${r.w}W · ${r.n-r.w}L</sub></div><b>${fmt(r.rate)}%</b></button>`).join('')
 }
 function duoDraw(){
- const compact=tab==='Overview',all=duoGroups(g,duoMode),count=all.reduce((n,r)=>n+r.n,0)
- const player=duoMode==='player'
- const missing=player&&count<g.length?' Sync Riot to identify recent partners. Choose “Support history only” for older matches.':''
- const note=`${count} of ${g.length} decided games with ${player?'a player ID':'a support champion'} · Current filters.${missing}`
- const empty=!g.length?'No decided games in this selection.':player?'No identified players yet.':'No support champions recorded.'
- const header=`<div class=between><h2>Support synergy</h2>${duoControls()}${compact?'<button onclick="change(7)">View ranking ↗</button>':''}</div>`
+ const compact=tab==='Overview',all=duoGroups(g),count=all.reduce((n,r)=>n+r.n,0)
+ const note=`${count} of ${g.length} decided games with a support champion · Current filters.`
+ const empty=!g.length?'No decided games in this selection.':'No support champions recorded.'
+ const header=`<div class=between><h2>Support synergy</h2>${compact?'<button onclick="change(7)">View ranking ↗</button>':''}</div>`
  if(compact){
   duoRows=all
   $('duoHome').innerHTML=`<article class=duoBox>${header}<small>Most wins together</small><div class=duoPicks>${duoPicks(all)||`<p>${empty}</p>`}</div><sub>${note}</sub></article>`
@@ -647,45 +639,23 @@ function duoDraw(){
  if(duoSort==='rate')duoRows.sort((a,b)=>b.rate-a.rate||b.n-a.n)
  if(duoSort==='games')duoRows.sort((a,b)=>b.n-a.n)
  const top=(r,label)=>`<div><small>${label}</small>${r?`<div class=pair>${face(r.champ)}<div><strong>${esc(r.name)}</strong><sub>${r.w} wins in ${r.n} games · ${fmt(r.rate)}%</sub></div></div>`:'<p>More games needed</p>'}</div>`
- $('main').innerHTML=`<article class="wide duoBox">${header}<p>${note}</p>${player&&duoJobs(data.accounts.filter(a=>!a.archived),true).length?'<button onclick="openSupportHistory()">Look up past teammates ↗</button>':''}
+ $('main').innerHTML=`<article class="wide duoBox">${header}<p>${note}</p>
  <div class=duoHighlights>${top(all[0]?.w?all[0]:null,'Most wins together')}${top(best,'Highest win rate · 5+ games')}</div>
- <div class=between><h3>${player?'Support players':'Support champions'} · ${duoRows.length}</h3>
+ <div class=between><h3>Support champions · ${duoRows.length}</h3>
  <select aria-label="Rank supports by" onchange="duoSort=this.value;duoDraw()">${Object.entries({wins:'Most wins',rate:'Win rate',games:'Games played'}).map(([k,v])=>`<option value="${k}" ${k===duoSort?'selected':''}>${v}</option>`).join('')}</select>
  <select aria-label="Minimum games together" onchange="duoMin=Number(this.value);duoDraw()">${[1,2,5,10,20].map(n=>`<option value="${n}" ${duoMin===n?'selected':''}>${n===1?'All games':n+'+ games'}</option>`).join('')}</select></div>
- <div class=duoScroll><table><thead><tr><th>#</th><th>${player?'Player':'Champion'}</th><th>Games</th><th>Wins</th><th>Losses</th><th>Win rate</th><th>Jhin KDA</th><th>CS/min</th><th>Last 5</th></tr></thead><tbody>
+ <div class=duoScroll><table><thead><tr><th>#</th><th>Champion</th><th>Games</th><th>Wins</th><th>Losses</th><th>Win rate</th><th>Jhin KDA</th><th>CS/min</th><th>Last 5</th></tr></thead><tbody>
  ${duoRows.map((r,i)=>{
  const a=r.games,minutes=sum(a,'duration')
- return `<tr><td>${i+1}</td><td><button class=pair onclick="duoOpen(${i})">${face(r.champ)}<div>${esc(r.name)}${player?`<sub>${esc(r.champ||'Unknown')} · most played</sub>`:''}</div></button></td><td>${r.n}</td><td><b>${r.w}</b></td><td>${r.n-r.w}</td><td>${fmt(r.rate)}%<div class=duoBar><div style="width:${r.rate}%"></div></div></td><td>${fmt((sum(a,'kills')+sum(a,'assists'))/Math.max(1,sum(a,'deaths')))}</td><td>${minutes?fmt(sum(a,'cs')/minutes):'—'}</td><td>${a.slice(0,5).reverse().map(m=>`<i class="${m.result}">${m.result==='win'?'W':'L'}</i>`).join(' ')}</td></tr>`
+ return `<tr><td>${i+1}</td><td><button class=pair onclick="duoOpen(${i})">${face(r.champ)}<div>${esc(r.name)}</div></button></td><td>${r.n}</td><td><b>${r.w}</b></td><td>${r.n-r.w}</td><td>${fmt(r.rate)}%<div class=duoBar><div style="width:${r.rate}%"></div></div></td><td>${fmt((sum(a,'kills')+sum(a,'assists'))/Math.max(1,sum(a,'deaths')))}</td><td>${minutes?fmt(sum(a,'cs')/minutes):'—'}</td><td>${a.slice(0,5).reverse().map(m=>`<i class="${m.result}">${m.result==='win'?'W':'L'}</i>`).join(' ')}</td></tr>`
  }).join('')}</tbody></table></div>${duoRows.length?'':`<p>${all.length?'Lower the minimum games filter.':empty}</p>`}
  <sub>Select a name to review shared games. Last five read oldest to newest. Ties in wins use win rate. Small samples can be misleading.</sub></article>`
 }
 function duoOpen(i){
  const row=duoRows[i]
  if(!row)return
- modalR(`<h2 class=pair>${face(row.champ)} ${esc(row.name)}</h2><p>${scoreR(row.games)} · ${row.n} games together</p><div class=duoGames>${row.games.map(m=>`<button onclick="show(${g.indexOf(m)})"><i class="${m.result}">${m.result==='win'?'W':'L'}</i>${face(m.support)}<span>${esc(m.support)}<sub>${esc(m.supportRiotId||'')}</sub></span>${face(m.enemy)}<span>vs ${esc(m.enemy)}<sub>${date(m.ts)}</sub></span><b>${m.kills} / ${m.deaths} / ${m.assists} ↗</b></button>`).join('')}</div>`)
+ modalR(`<h2 class=pair>${face(row.champ)} ${esc(row.name)}</h2><p>${scoreR(row.games)} · ${row.n} games together</p><div class=duoGames>${row.games.map(m=>`<button onclick="show(${g.indexOf(m)})"><i class="${m.result}">${m.result==='win'?'W':'L'}</i>${face(m.support)}<span>${esc(m.support)}</span>${face(m.enemy)}<span>vs ${esc(m.enemy)}<sub>${date(m.ts)}</sub></span><b>${m.kills} / ${m.deaths} / ${m.assists} ↗</b></button>`).join('')}</div>`)
 }
-function duoJobs(list,history){
- const jobs=[]
- for(const {id,region,riotId,puuid} of list){
-  const matches=data.matches.filter(m=>m.accountId==id&&m.matchId).sort((a,b)=>b.ts-a.ts)
-  if(!history){jobs.push({id,region,riotId,puuid,known:matches.filter(m=>m.supportChecked||m.supportRiotId).slice(0,100).map(m=>m.matchId)});continue}
-  const ids=[...new Set(matches.filter(m=>m.result!=='remake'&&!m.supportRiotId&&!m.supportChecked&&/^[A-Z0-9]+_\d+$/.test(m.matchId)).map(m=>m.matchId))]
-  for(let i=0;i<ids.length;i+=10)jobs.push({id,region,riotId,puuid,historyIds:ids.slice(i,i+10)})
- }
- return jobs
-}
-function duoMerge(prev,m){
- if(m.support)prev.support=m.support
- if(m.supportRiotId){prev.supportRiotId=m.supportRiotId;prev.supportKey=m.supportKey}
- if(m.supportChecked)prev.supportChecked=true
-}
-
-function openSupportHistory(){
- $('sync').click()
- $('historyOnly').checked=true
- if($('account').value){$('targets').value=$('account').value;$('targets').onchange()}
-}
-
 function render(){
 syncModel()
 document.body.classList.toggle('compact',tab!=='Overview');
@@ -797,7 +767,7 @@ function recapMarkup(i,inline){
  return `<div class="rcWrap ${won?'rcWin':''}">
  <div class=rcTop><div><small>${inline?(i===0?'Latest match':'Match '+(i+1)+' of '+g.length):'Match recap'} · ${date(m.ts)} · Patch ${esc(m.patch||'—')}</small><h2>${won?'Victory':'Defeat'} <span>${fmt(m.duration)} min</span></h2></div><div class=rcNav><button aria-label="Newer match" title="Newer match" ${i===0?'disabled':''} onclick="${nav}(${i-1})">←</button><button aria-label="Older match" title="Older match" ${i===g.length-1?'disabled':''} onclick="${nav}(${i+1})">→</button>${inline?`<button onclick="show(${i})">Expand ↗</button>`:`<button onclick="this.closest('dialog').close()">Close</button>`}</div></div>
  <div class=rcBody><div class=rcHero>
- <div class=rcLane>${recapChampion('Jhin','You')}${recapChampion(m.support,m.supportRiotId?'Support · '+esc(m.supportRiotId):'Support')}<span class=rcVs>VS</span>${recapChampion(m.enemy,'Opponent')}</div>
+ <div class=rcLane>${recapChampion('Jhin','You')}${recapChampion(m.support,'Support')}<span class=rcVs>VS</span>${recapChampion(m.enemy,'Opponent')}</div>
  <div class=rcScore><div><small>Kills / Deaths / Assists</small><strong>${m.kills} <em>/</em> <span>${m.deaths}</span> <em>/</em> ${m.assists}</strong></div><div><small>KDA</small><strong>${m.deaths?kda(m).toFixed(2):'Perfect'}</strong></div><div><small>Farm</small><strong>${m.cs} <em>CS</em></strong></div><div><small>CS / min</small><strong>${m.duration?fmt(csp(m)):'—'}</strong></div></div>
  </div>${recapMetrics(m)}${recapReview(m)}
  <div class="rcBox rcBuild"><div class=rcLine><h3>Final inventory</h3><small>Slot order</small></div><div class=rcGear>${finalItems(m)}</div></div>
@@ -1100,7 +1070,7 @@ function restore(){
  catch{notice('Could not restore local data. Import your backup.')}
  init(data)
 }
-$('connect').addEventListener?.('close',()=>{$('historyOnly').checked=false});$('sync').onclick=()=>{
+$('sync').onclick=()=>{
  $('targets').innerHTML='<option value="">All active accounts ('+data.accounts.filter(a=>!a.archived).length+')</option>'+data.accounts.map(a=>'<option value="'+esc(a.id)+'">'+esc(a.riotId||a.name)+' · '+esc(a.region)+'</option>').join('')+'<option value="new">Add account…</option>'
  $('targets').value=data.accounts.length?'':'new'
  $('targets').onchange();$('connect').showModal()
@@ -1110,17 +1080,12 @@ $('start').onclick=()=>{
  const id=$('targets').value
  let list=id==='new'?[{id:crypto.randomUUID(),riotId:$('riotId').value.trim(),region:$('server').value}]:data.accounts.filter(a=>id?a.id==id:!a.archived)
  if(!list.length||list.some(a=>!/^.+#.+$/.test(a.riotId||'')))return notice('Enter a Riot ID including #tag or choose another account.')
- allowed=duoJobs(list,$('historyOnly').checked)
- if(!allowed.length)return notice('No missing support records in this selection.')
+ allowed=list.map(({id,region,riotId,puuid})=>({id,region,riotId,puuid,known:data.matches.filter(m=>m.accountId==id).sort((a,b)=>b.ts-a.ts).slice(0,100).map(m=>m.matchId)}))
  before=data;added=done=0
  popup=window.open(localOrigin,'_blank','popup,width=560,height=690')
  notice(popup?'Waiting for your private connection…':'Allow pop-ups to connect.')
 }
 function merge(job,r){
- if(job.historyIds||r.historyOnly){
- for(const m of r.matches){const prev=data.matches.find(x=>x.accountId==job.id&&x.matchId===m.matchId);if(prev)duoMerge(prev,m)}
- return
- }
  let a=data.accounts.find(a=>a.id==job.id)
  if(!a)a=data.accounts.find(a=>a.puuid&&a.puuid===r.puuid)
  if(!a){a={id:job.id,name:r.riotId,region:job.region,baseWins:0,baseLosses:0};data.accounts.push(a)}
@@ -1128,7 +1093,7 @@ function merge(job,r){
  const season=data.season??=String(new Date(r.checkedAt).getFullYear())
  for(let m of r.matches){
  let prev=data.matches.find(x=>x.accountId==a.id&&x.matchId===m.matchId)
- if(prev){duoMerge(prev,m);continue}
+ if(prev)continue
  data.matches.push({...m,accountId:a.id,id:crypto.randomUUID(),season,source:'riot'});added++
  }
  data.checkpoints??=[]

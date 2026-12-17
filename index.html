@@ -92,11 +92,38 @@ dialog.rModal{width:min(1000px,96vw);max-height:90vh;overflow:auto;padding:24px}
 .rRow button[aria-pressed=true] .perk,.rRow button:hover .perk{filter:none;opacity:1}
 button.rRed{background:#cf243b;border-color:#ff5163;color:#fff;font-weight:bold}
 @media(max-width:760px){.rEditor{grid-template-columns:1fr}dialog.rModal{padding:14px}.rCard{padding:14px}.rTree .pair{gap:6px;font-size:12px}.rTree .perk{width:25px;height:25px}.rBanner{padding:16px}.rRow button{font-size:11px}}
+#jhinStage{display:none}
+body.withModel #hero{grid-template-columns:24% 30% minmax(0,1fr)}
+.withModel #cover{display:none}
+.withModel #hero:before{inset:0 76% 0 0;background:radial-gradient(ellipse at left bottom,#69142c55,transparent 77%),linear-gradient(145deg,#1c202a,#0b0e12)}
+.withModel #summary{padding:24px 8%;min-width:0}
+.withModel #summary h1{font-size:clamp(48px,5vw,78px)}
+.withModel #jhinStage{display:flex;flex-direction:column;min-width:0;background:#101218;border-left:1px solid var(--line);position:relative}
+#stageView{flex:1;min-height:326px;position:relative}
+#stageView iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+#jhinStage a{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:12px 14px;background:linear-gradient(100deg,#241621,#12151b);color:#eef0f5;font:11px var(--mono);letter-spacing:1px;text-decoration:none;border-top:1px solid var(--line)}
+#jhinStage a:hover{color:#ff8294}
+#jhinStage a b{color:#ff5264}
+#switchModel{display:block;margin-top:10px;padding:6px 10px;color:#d6deeb;font:12px var(--mono)}
+.withModel #plot{display:flex;flex-direction:column;justify-content:center}
+@media(max-width:1080px){
+body.withModel #hero{grid-template-columns:44% 56%}
+.withModel #plot{grid-column:1/-1;border-top:1px solid var(--line);border-left:0}
+.withModel #hero:before{inset:0 56% 0 0}
+}
+@media(max-width:620px){
+body.withModel #hero{grid-template-columns:minmax(0,1fr)}
+.withModel #hero:before{inset:0 0 auto 0}
+.withModel #summary{padding:18px 20px}
+.withModel #summary h1{margin:14px 0 6px}
+.withModel #jhinStage{border:0;border-top:1px solid var(--line)}
+#stageView{min-height:340px}
+}
 </style>
 <header><em>IV</em><strong>Jhin Atelier</strong><button class=push id=sync style="color:var(--win)">↻ Sync Riot · All accounts</button><button id=download>Export</button><label>↑ Import JSON<input type=file hidden id=file accept=".json"></label></header>
 <nav><div id=tabs></div><select class=push aria-label=Account id=account></select><select aria-label=Patch id=patch></select><select aria-label=Period id=period><option value=0>All games</option><option value=20>Last 20</option><option value=50>Last 50</option></select></nav>
 <div id=msg role=status></div>
-<section><div id=cover></div><div class=summary id=summary></div><div id=plot><div class=between><legend>Match history</legend><select id=viewMode aria-label="Chart type"><option>Timeline</option><option>Constellation</option></select><select id=metric aria-label="Chart metric"><option>KDA</option><option>CS / min</option><option>Duration</option><option>Kills</option></select></div><canvas aria-label="Match history. Select a bar or point for details. Drag the constellation to rotate. All games also appear in Matches."></canvas><div id=tip></div></div></section>
+<section id=hero><div id=cover></div><div class=summary id=summary></div><div id=jhinStage><div id=stageView></div><a target="_blank" rel="noopener noreferrer" href="https://modelviewer.lol/model-viewer?id=202037" title="Open full model on Khada"><b>3D</b> Dark Cosmic Erasure Jhin <span aria-hidden=true>↗</span></a></div><div id=plot><div class=between><legend>Match history</legend><select id=viewMode aria-label="Chart type"><option>Timeline</option><option>Constellation</option></select><select id=metric aria-label="Chart metric"><option>KDA</option><option>CS / min</option><option>Duration</option><option>Kills</option></select></div><canvas aria-label="Match history. Select a bar or point for details. Drag the constellation to rotate. All games also appear in Matches."></canvas><div id=tip></div></div></section>
 <div id=formPanel></div><div id=stats></div><div id=main></div><dialog id=detail></dialog>
 <footer>Solo / Duo · Browser storage · Export backups regularly. <button id=forget>Clear saved data</button> <span class=legal>Jhin Atelier is not endorsed by Riot Games and does not reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</span></footer>
 <dialog id=connect><button style="float:right" onclick="this.parentNode.close()">Close</button><legend>Private development</legend><h2>Sync Riot</h2>
@@ -342,13 +369,29 @@ function slotsR(){
  }).join('')+'</div><h3>Stat shards</h3>'+shardsR.map((ids,i)=>row(ids,'shards',i)).join('')
 }
 
+let modelEnabled=true
+try{modelEnabled=localStorage.getItem('atelier.jhin3d')!=='off'}catch{}
+function syncModel(){
+ const active=tab==='Overview'&&modelEnabled
+ document.body.classList.toggle('withModel',active)
+ const view=$('stageView')
+ if(!active){view.innerHTML='';return}
+ if(!view.firstElementChild)view.innerHTML='<iframe title="Dark Cosmic Erasure Jhin · Khada 3D" src="https://modelviewer.lol/embed?id=202037" referrerpolicy="no-referrer" allow="fullscreen" allowfullscreen></iframe>'
+}
+function toggleModel(){
+ modelEnabled=!modelEnabled
+ try{localStorage.setItem('atelier.jhin3d',modelEnabled?'on':'off')}catch{}
+ render()
+}
+
 function render(){
+syncModel()
 document.body.classList.toggle('compact',tab!=='Overview');
 $('tabs').innerHTML=tabs.map((t,i)=>'<button class="'+(t===tab?'active':'')+'" onclick="change('+i+')">'+t+'</button>').join('')
 document.body.classList.toggle('coach',tab==='Recommendations');document.body.classList.toggle('accounts',tab==='Accounts');document.body.classList.toggle('runebook',tab==='Runes');if(tab==='Runes'){bookR();return}if(tab==='Accounts'){roster();return}
 let a=data.matches.filter(m=>(!$('account').value||m.accountId==$('account').value)&&(!$('patch').value||m.patch==$('patch').value)).sort((a,b)=>b.ts-a.ts).slice(0,+$('period').value||Infinity)
 g=a.filter(m=>m.result!=='remake');if(tab==='Recommendations'){coach();return}let n=g.length,w=wins(g)
-$('summary').innerHTML='<legend>Jhin &nbsp; / &nbsp; Ranked solo • duo</legend><h1>'+(n?(w*100/n).toFixed(2)+'<span>%</span>':'Atelier')+'</h1><p>'+(n?'Win rate · '+n+' decided games':'Import your Atelier JSON to begin')+'</p><i>● '+w+' wins</i> &nbsp; <i class=loss>● '+(n-w)+' losses</i> &nbsp; <span class=muted>'+(a.length-n)+' remakes excluded</span><div style="margin-top:18px"><button onclick="change(5)">View recommendations <span class="out" aria-hidden="true"></span></button></div>'
+$('summary').innerHTML='<legend>Jhin &nbsp; / &nbsp; Ranked solo • duo</legend><h1>'+(n?(w*100/n).toFixed(2)+'<span>%</span>':'Atelier')+'</h1><p>'+(n?'Win rate · '+n+' decided games':'Import your Atelier JSON to begin')+'</p><i>● '+w+' wins</i> &nbsp; <i class=loss>● '+(n-w)+' losses</i> &nbsp; <span class=muted>'+(a.length-n)+' remakes excluded</span><div style="margin-top:18px"><button onclick="change(5)">View recommendations <span class="out" aria-hidden="true"></span></button><button id=switchModel onclick="toggleModel()">'+(modelEnabled?'Use portrait':'Show Jhin in 3D')+'</button></div>'
 $('stats').innerHTML=[['Overall KDA',fmt((sum(g,'kills')+sum(g,'assists'))/Math.max(1,sum(g,'deaths'))),kda],['CS / min',fmt(sum(g,'cs')/sum(g,'duration')),csp],['Avg. kills',fmt(sum(g,'kills')/n),m=>m.kills],['Avg. duration',fmt(sum(g,'duration')/n)+' min',m=>m.duration]].map(([name,value,fn],i)=>'<article><span class=num>0'+(i+1)+'</span><small>'+name+'</small><b>'+(n?value:'—')+'</b>'+spark(g.slice(0,20).reverse().map(fn),'#ff4054',i)+'<sub>'+trendLabel()+'</sub></article>').join('')
 if(tab==='Overview')formPanel();draw();panel()}
 function panel(){

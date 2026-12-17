@@ -98,9 +98,9 @@ body.withModel #hero{grid-template-columns:24% 30% minmax(0,1fr)}
 .withModel #hero:before{inset:0 76% 0 0;background:radial-gradient(ellipse at left bottom,#69142c55,transparent 77%),linear-gradient(145deg,#1c202a,#0b0e12)}
 .withModel #summary{padding:24px 8%;min-width:0}
 .withModel #summary h1{font-size:clamp(48px,5vw,78px)}
-.withModel #jhinStage{display:flex;flex-direction:column;min-width:0;background:#101218;border-left:1px solid var(--line);position:relative}
-#stageView{flex:1;min-height:326px;position:relative}
-#stageView iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.withModel #jhinStage{display:flex;flex-direction:column;min-width:0;background:#000;border-left:1px solid var(--line);position:relative}
+#stageView{background:#000;flex:1;min-height:326px;position:relative}
+#stageView iframe{background:#000;position:absolute;inset:0;width:100%;height:100%;border:0}
 #jhinStage a{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:12px 14px;background:linear-gradient(100deg,#241621,#12151b);color:#eef0f5;font:11px var(--mono);letter-spacing:1px;text-decoration:none;border-top:1px solid var(--line)}
 #jhinStage a:hover{color:#ff8294}
 #jhinStage a b{color:#ff5264}
@@ -386,7 +386,7 @@ function syncModel(){
  document.body.classList.toggle('withModel',active)
  const view=$('stageView')
  if(!active){view.innerHTML='';return}
- if(!view.firstElementChild)view.innerHTML='<iframe title="Dark Cosmic Erasure Jhin · Khada 3D" src="https://modelviewer.lol/embed?id=202037&amp;dark=true" referrerpolicy="no-referrer" allow="fullscreen" allowfullscreen></iframe>'
+ if(!view.firstElementChild)view.innerHTML='<iframe title="Dark Cosmic Erasure Jhin · Khada 3D" src="https://modelviewer.lol/embed?id=202037&amp;dark=true&amp;background=000000" referrerpolicy="no-referrer" allow="fullscreen" allowfullscreen></iframe>'
 }
 function toggleModel(){
  if(modelEnabled&&!supportsModel()){capable3D=undefined;render();return}

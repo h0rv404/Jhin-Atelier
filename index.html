@@ -119,6 +119,32 @@ body.withModel #hero{grid-template-columns:minmax(0,1fr)}
 .withModel #jhinStage{border:0;border-top:1px solid var(--line)}
 #stageView{min-height:340px}
 }
+.sGrid,.sChooser{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0 20px}
+.sGrid .sTile{padding:15px 16px 10px;background:linear-gradient(135deg,#1b202a,#101318 68%);border:1px solid #303641;min-width:0}
+.sHead{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;align-items:center}
+.sHead h3,.sChooser h3{margin:0;font-size:16px;overflow-wrap:anywhere}
+.sHead strong{grid-area:1/2/3/3;font:bold 25px Arial;letter-spacing:-1px}
+.sHead small{font-size:10px;letter-spacing:1.5px;color:#acb8cc}
+.sMeta,.sActions,.sFoe{display:flex;align-items:center;gap:6px;min-width:0}
+.sMeta{justify-content:space-between;font:12px var(--mono);color:#d6dfe8;white-space:nowrap}
+.sMeta .perks{width:min(65%,215px);gap:4px;margin:10px 0}
+.sMeter{height:3px;background:#353c48;margin-bottom:9px}.sMeter div{background:linear-gradient(90deg,#a71d33,#ff4258)}
+button.sMatrix,button.sMatrix:hover{width:100%;display:block;background:none;border:0;padding:0;text-align:left;white-space:normal}
+.sOpp{--tone:#65e7a7;display:grid;grid-template-columns:49px repeat(3,minmax(0,1fr));align-items:center;gap:5px;padding:5px 0}
+.sOpp.sLost{--tone:#ff6476}.sOpp strong{color:var(--tone);font:600 11px var(--mono);text-transform:uppercase}
+.sFoe .face,.sBlank{width:36px;height:36px;border:2px solid var(--tone);box-shadow:0 0 9px color-mix(in srgb,var(--tone) 15%,transparent);border-radius:6px}
+.sFoe>span:last-child{min-width:0}.sFoe b{display:block;font:12px Arial;color:#edf2f9;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sFoe em{font:11px var(--mono);color:#bfccdd}.sBlank{border:1px dashed #404959;box-shadow:none;display:grid;place-items:center;color:#8893a4}
+.sActions{margin-top:8px;border-top:1px solid #2b323c;padding-top:5px;gap:2px}
+.sActions button{font-size:12px;padding:7px;background:transparent;border:0;color:#c4cfdd}
+.sActions button:first-child{margin-right:auto;padding-left:0;color:white}.sActions button:hover,.sMatrix:hover .sFoe b{color:#ff8492}
+.sEmpty{display:grid;place-content:center;gap:15px;min-height:200px;text-align:center}
+.sTable{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}.sTable :is(td,th){padding:8px 4px;text-align:right;border-bottom:1px solid var(--line)}.sTable :is(th,td):first-child{text-align:left}.sTable td:nth-child(3){color:#65e7a7}.sTable td:nth-child(4){color:#ff6476}
+.sChooser{grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr))}.sChooser button{white-space:normal;text-align:left;overflow-wrap:anywhere;padding:16px;line-height:1.5}.sChooser button:disabled{opacity:.5}
+.rBook>details{margin:12px 0}.rBook>details summary{cursor:pointer;padding:12px 0;color:#dce3ee}.rBook .sNote{font-size:13px;margin:4px 0}
+@media(max-width:1190px){.sGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:790px){.sGrid{grid-template-columns:1fr}.sTable{font-size:12px}.sTable .face{width:24px}}
+@media(max-width:445px){.sGrid .sTile{padding:12px}.sFoe{flex-direction:column;gap:3px;text-align:center}.sFoe>span:last-child{max-width:100%}.sFoe b{font-size:11px}.sOpp{gap:2px}.sHead strong{font-size:22px}}
 </style>
 <header><em>IV</em><strong>Jhin Atelier</strong><button class=push id=sync style="color:var(--win)">↻ Sync Riot · All accounts</button><button id=download>Export</button><label>↑ Import JSON<input type=file hidden id=file accept=".json"></label></header>
 <nav><div id=tabs></div><select class=push aria-label=Account id=account></select><select aria-label=Patch id=patch></select><select aria-label=Period id=period><option value=0>All games</option><option value=20>Last 20</option><option value=50>Last 50</option></select></nav>
@@ -291,13 +317,94 @@ function prettyR(p){
 function cardR(s,actions,games=[]){
  return '<article class=rCard><h3>'+esc(s.name)+'</h3><b>'+scoreR(games)+'</b><div class=rPaths>'+prettyR(s.runePage)+'</div>'+(s.description?'<p>'+esc(s.description)+'</p>':'')+'<div class=rActions>'+actions+'</div></article>'
 }
+let poolSix=[],boardSix=[]
+function loadSix(){
+ const pages=new Map(),groups=new Map(groupsR.map(g=>[g.key,g]))
+ ;(data.strategies||[]).forEach((s,i)=>{
+  const key=keyR(s?.runePage)
+  if(key&&!s.archived&&!pages.has(key))pages.set(key,{key,name:s.name,runePage:s.runePage,games:groups.get(key)?.games||[],idx:i})
+ })
+ for(const g of groupsR)if(!pages.has(g.key)){
+  const p=g.runePage
+  pages.set(g.key,{...g,idx:-1,name:art.runes[p.primaryRunes[0]].name+' · '+art.runes[p.secondaryRunes.find(id=>id!==8236) || p.secondaryRunes[0]].name})
+ }
+ poolSix=[...pages.values()]
+ const keys=Array.isArray(data.runeBoard)?data.runeBoard.slice(0,6):[]
+ const used=new Set()
+ boardSix=Array.from({length:6},(_,i)=>{
+  const k=keys[i]
+  if(!pages.has(k)||used.has(k))return null
+  used.add(k);return pages.get(k)
+ })
+ const rest=poolSix.filter(p=>!used.has(p.key))
+ boardSix=boardSix.map(p=>p||rest.shift()||null)
+}
+function foesSix(games){
+ const map=new Map()
+ for(const m of games){
+  const raw=String(m.enemy||'').trim(),name=champions.get(normChamp(raw))?.name||raw
+  if(!normChamp(name)||['unknown','none','na'].includes(normChamp(name)))continue
+  const key=normChamp(name)
+  if(!map.has(key))map.set(key,{name,w:0,l:0})
+  map.get(key)[m.result==='win'?'w':'l']++
+ }
+ return [...map.values()].sort((a,b)=>b.w+b.l-a.w-a.l||a.name.localeCompare(b.name))
+}
+function rowsSix(foes){
+ const score=x=>(x.w-x.l)/(x.w+x.l+2)
+ const ranked=foes.slice().sort((a,b)=>score(b)-score(a)||b.w-a.w||a.name.localeCompare(b.name))
+ const green=ranked.filter(x=>x.w>0).slice(0,3)
+ const red=ranked.slice().reverse().filter(x=>x.l>0)
+ const distinct=red.filter(x=>!green.includes(x))
+ return [green,[...distinct,...red.filter(x=>green.includes(x))].slice(0,3)]
+}
+function stripSix(list,loss){
+ return `<div class="sOpp ${loss?'sLost':''}"><strong>${loss?'Lost to':'Beat'}</strong>${Array.from({length:3},(_,i)=>{
+ const x=list[i]
+ if(!x)return '<span class=sBlank aria-label="No opponent recorded">–</span>'
+ const title=esc(x.name+' · '+x.w+'W / '+x.l+'L · '+fmt(100*x.w/(x.w+x.l))+'%')
+ return `<span class=sFoe title="${title}" aria-label="${title}">${face(x.name)}<span><b>${esc(x.name)}</b><em>${x.w}–${x.l}</em></span></span>`
+ }).join('')}</div>`
+}
+function tileSix(p,i){
+ const index=String(i+1).padStart(2,'0')
+ if(!p)return `<article class="sTile sEmpty"><small>Page ${index}</small><button onclick="editorR()">+ New rune page</button></article>`
+ const n=p.games.length,w=wins(p.games),rate=n?fmt(100*w/n)+'%':'—',rows=rowsSix(foesSix(p.games))
+ return `<article class=sTile><div class=sHead><small>${index} / ${p.idx<0?'Played':'Saved'}</small><h3>${esc(p.name)}</h3><strong>${rate}</strong></div>
+ <div class=sMeta>${runeStrip(p)}<span>${n?w+'W · '+(n-w)+'L':'No games'}</span></div>
+ <div class=sMeter><div style="width:${n?100*w/n:0}%"></div></div>
+ <button class=sMatrix onclick="detailSix(${i})" aria-label="All matchups for ${esc(p.name)}">${stripSix(rows[0],false)}${stripSix(rows[1],true)}</button>
+ <div class=sActions><button onclick="detailSix(${i})">All matchups ↗</button><button onclick="editorR(${p.idx},boardSix[${i}])">${p.idx<0?'Save page':'Edit'}</button><button onclick="pickSix(${i})">Swap</button></div></article>`
+}
+function detailSix(i){
+ const p=boardSix[i],foes=foesSix(p.games)
+ modalR(`<h2>${esc(p.name)}</h2><b>${scoreR(p.games)}</b><div class=rPaths>${prettyR(p.runePage)}</div><h3>Lane opponents · All accounts</h3><p>Sorted by games played. Cards rank opponents by win rate with one extra win and loss for sorting only. This reduces the impact of small samples. All displayed results are actual records. Games without a known opponent count toward the page total only.</p>
+ <table class=sTable><thead><tr><th>Champion</th><th>Games</th><th>W</th><th>L</th><th>Win rate</th></tr></thead><tbody>${foes.map(x=>`<tr><td><span class=pair>${face(x.name)}${esc(x.name)}</span></td><td>${x.w+x.l}</td><td>${x.w}</td><td>${x.l}</td><td>${fmt(100*x.w/(x.w+x.l))}%</td></tr>`).join('')}</tbody></table>${foes.length?'':'No opponents recorded yet.'}`)
+}
+function pickSix(i){
+ modalR(`<h2>Replace page ${i+1}</h2><p>Choose a setup from any account. Selecting another card swaps their positions. Your saved pages stay intact.</p><div class=sChooser>${poolSix.map((p,j)=>{
+ const pos=boardSix.indexOf(p)
+ return `<button ${pos===i?'disabled':''} onclick="swapSix(${i},${j})"><small>${pos<0?'Available':'Page '+(pos+1)}</small><h3>${esc(p.name)}</h3>${runeStrip(p)}<b>${scoreR(p.games)}</b><p>${[...p.runePage.primaryRunes,...p.runePage.secondaryRunes].map(id=>esc(art.runes[id].name)).join(' · ')}</p>${p.runePage.shards.map(id=>shardR[id]).join(' / ')}</button>`
+ }).join('')}</div>`)
+}
+function swapSix(i,j){
+ const p=poolSix[j],old=boardSix.indexOf(p)
+ if(old>=0)boardSix[old]=boardSix[i]
+ boardSix[i]=p
+ data.runeBoard=boardSix.map(x=>x?.key||null)
+ $('detail').close();saveView('Rune board updated.');bookR()
+}
+function resetSix(){delete data.runeBoard;saveView('Showing saved and most-played pages.');bookR()}
+
 function bookR(){
- groupsR=collectR()
+ groupsR=collectR();loadSix()
  const saved=(data.strategies||[]).map((s,i)=>s&&!s.archived?cardR(s,'<button onclick="editorR('+i+')">Edit</button><button onclick="archiveR('+i+',true)">Archive</button>',groupsR.find(g=>g.key===keyR(s.runePage))?.games):'').join('')
  const archived=(data.strategies||[]).map((s,i)=>s?.archived?'<button onclick="archiveR('+i+',false)">Restore '+esc(s.name)+'</button>':'').join('')
  $('main').innerHTML=`<div class=rBook><article class=rBanner><div><small>Jhin / Ranked solo · <span id=patchRead>${patchCaption()}</span></small><h2>Rune library</h2>Shared across all ${data.accounts.length} accounts · Saved in this browser and your JSON export</div><div class=rActions><button onclick="guideR()">Patch recommendations ↗</button><button class=rRed onclick="editorR()">+ New page</button></div></article>
- <div class=between><h2>Saved pages</h2><small>All patches · Exact rune and shard matches · Remakes excluded</small></div>
- <div class=rGrid>${saved||'<p>Choose a recommendation, save a recent setup or build your own page.</p>'}</div>
+ <div class=between><h2>Rune matchups</h2>${data.runeBoard?'<button onclick="resetSix()">Reset order</button>':'<small>Saved pages first · Most played next</small>'}</div>
+ <p class=sNote>All accounts and patches · Exact runes and shards · Remakes excluded. Green shows your strongest matchups with a win, red your weakest with a loss. Records read W–L. Small samples carry less weight.</p>
+ <div class=sGrid>${boardSix.map(tileSix).join('')}</div>
+ <details><summary>Manage saved pages</summary><div class=rGrid>${saved||'Save a played setup or create a page.'}</div></details>
  ${archived?'<details><summary>Archived pages</summary>'+archived+'</details>':''}
  <h2>Played setups</h2><div class=rList>${groupsR.map((g,i)=>`<button onclick="editorR(-1,groupsR[${i}])"><b>${esc(art.runes[g.runePage.primaryRunes[0]].name)}</b>${runeStrip(g)}<span>${scoreR(g.games)}</span><span>Review &amp; save ↗</span></button>`).join('')||'Sync or import games with complete runes to see them here.'}</div></div>`
  if(!patchR)detectR()
@@ -334,7 +441,11 @@ function commitR(){
  const pages=data.strategies??=[]
  if(pages.some(s=>s&&s!==editR&&!s.archived&&s.name?.toLowerCase()===name.toLowerCase())){$('rWarn').textContent='That name is in use. Choose a different page name.';return}
  const row={name,description:$('rNotes').value.trim(),runePage:structuredClone(draftR)}
- if(editR)Object.assign(editR,row)
+ if(editR){
+ const oldKey=keyR(editR.runePage)
+ if(oldKey&&Array.isArray(data.runeBoard))data.runeBoard=data.runeBoard.map(k=>k===oldKey?key:k)
+ Object.assign(editR,row)
+ }
  else pages.push({...row,id:crypto.randomUUID(),archived:false})
  $('detail').close();saveView('Rune page saved for all accounts.');change(6)
 }

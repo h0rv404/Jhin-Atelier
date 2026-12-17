@@ -369,16 +369,27 @@ function slotsR(){
  }).join('')+'</div><h3>Stat shards</h3>'+shardsR.map((ids,i)=>row(ids,'shards',i)).join('')
 }
 
+let capable3D
+function supportsModel(){
+ if(capable3D!==undefined)return capable3D
+ try{
+ const probe=document.createElement('canvas').getContext('webgl2')
+ capable3D=!!probe
+ probe?.getExtension('WEBGL_lose_context')?.loseContext()
+ }catch{capable3D=false}
+ return capable3D
+}
 let modelEnabled=true
 try{modelEnabled=localStorage.getItem('atelier.jhin3d')!=='off'}catch{}
 function syncModel(){
- const active=tab==='Overview'&&modelEnabled
+ const active=tab==='Overview'&&modelEnabled&&supportsModel()
  document.body.classList.toggle('withModel',active)
  const view=$('stageView')
  if(!active){view.innerHTML='';return}
- if(!view.firstElementChild)view.innerHTML='<iframe title="Dark Cosmic Erasure Jhin · Khada 3D" src="https://modelviewer.lol/embed?id=202037" referrerpolicy="no-referrer" allow="fullscreen" allowfullscreen></iframe>'
+ if(!view.firstElementChild)view.innerHTML='<iframe title="Dark Cosmic Erasure Jhin · Khada 3D" src="https://modelviewer.lol/embed?id=202037&amp;dark=true" referrerpolicy="no-referrer" allow="fullscreen" allowfullscreen></iframe>'
 }
 function toggleModel(){
+ if(modelEnabled&&!supportsModel()){capable3D=undefined;render();return}
  modelEnabled=!modelEnabled
  try{localStorage.setItem('atelier.jhin3d',modelEnabled?'on':'off')}catch{}
  render()
@@ -391,7 +402,7 @@ $('tabs').innerHTML=tabs.map((t,i)=>'<button class="'+(t===tab?'active':'')+'" o
 document.body.classList.toggle('coach',tab==='Recommendations');document.body.classList.toggle('accounts',tab==='Accounts');document.body.classList.toggle('runebook',tab==='Runes');if(tab==='Runes'){bookR();return}if(tab==='Accounts'){roster();return}
 let a=data.matches.filter(m=>(!$('account').value||m.accountId==$('account').value)&&(!$('patch').value||m.patch==$('patch').value)).sort((a,b)=>b.ts-a.ts).slice(0,+$('period').value||Infinity)
 g=a.filter(m=>m.result!=='remake');if(tab==='Recommendations'){coach();return}let n=g.length,w=wins(g)
-$('summary').innerHTML='<legend>Jhin &nbsp; / &nbsp; Ranked solo • duo</legend><h1>'+(n?(w*100/n).toFixed(2)+'<span>%</span>':'Atelier')+'</h1><p>'+(n?'Win rate · '+n+' decided games':'Import your Atelier JSON to begin')+'</p><i>● '+w+' wins</i> &nbsp; <i class=loss>● '+(n-w)+' losses</i> &nbsp; <span class=muted>'+(a.length-n)+' remakes excluded</span><div style="margin-top:18px"><button onclick="change(5)">View recommendations <span class="out" aria-hidden="true"></span></button><button id=switchModel onclick="toggleModel()">'+(modelEnabled?'Use portrait':'Show Jhin in 3D')+'</button></div>'
+$('summary').innerHTML='<legend>Jhin &nbsp; / &nbsp; Ranked solo • duo</legend><h1>'+(n?(w*100/n).toFixed(2)+'<span>%</span>':'Atelier')+'</h1><p>'+(n?'Win rate · '+n+' decided games':'Import your Atelier JSON to begin')+'</p><i>● '+w+' wins</i> &nbsp; <i class=loss>● '+(n-w)+' losses</i> &nbsp; <span class=muted>'+(a.length-n)+' remakes excluded</span><div style="margin-top:18px"><button onclick="change(5)">View recommendations <span class="out" aria-hidden="true"></span></button><button id=switchModel onclick="toggleModel()">'+(modelEnabled?(supportsModel()?'Use portrait':'WebGL 2 unavailable · Retry 3D'):'Show Jhin in 3D')+'</button></div>'
 $('stats').innerHTML=[['Overall KDA',fmt((sum(g,'kills')+sum(g,'assists'))/Math.max(1,sum(g,'deaths'))),kda],['CS / min',fmt(sum(g,'cs')/sum(g,'duration')),csp],['Avg. kills',fmt(sum(g,'kills')/n),m=>m.kills],['Avg. duration',fmt(sum(g,'duration')/n)+' min',m=>m.duration]].map(([name,value,fn],i)=>'<article><span class=num>0'+(i+1)+'</span><small>'+name+'</small><b>'+(n?value:'—')+'</b>'+spark(g.slice(0,20).reverse().map(fn),'#ff4054',i)+'<sub>'+trendLabel()+'</sub></article>').join('')
 if(tab==='Overview')formPanel();draw();panel()}
 function panel(){

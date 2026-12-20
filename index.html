@@ -293,6 +293,28 @@ body.compact #duoHome{display:none}
 .acDown{background:#3a1821;color:#ff93a1;border:1px solid #692536}
 @media(max-width:800px){.acWrap{gap:4px}.acWrap .acIdentity{min-width:0;flex:1}.acWrap .acMeta{gap:5px}.acWrap .acCopy{width:84px;gap:3px;padding:3px}.acRun{width:auto;min-height:26px;margin:0}}
 @media(min-width:801px) and (max-width:1360px){.roster td,.roster th{padding-left:6px;padding-right:6px}.roster td:first-child{padding-left:6px;padding-right:6px}.acWrap{gap:4px}.acStatus{width:138px}}
+.roster .acWrap{gap:12px;padding:4px 6px 2px;border-radius:7px;background:linear-gradient(100deg,#10232e99,transparent 95%);min-width:280px}
+.acMedal{display:grid;justify-items:center;gap:9px;flex:none}
+.acPortrait{width:68px;height:68px;position:relative;padding:5px;border:2px solid #b49357;border-radius:50%;box-shadow:0 0 12px #27c0ba1f,inset 0 0 0 2px #081219,inset 0 0 0 4px #1caaa8;background:#09131c}
+.acPortrait img{border-radius:50%;display:block;width:100%;height:100%;object-fit:cover}
+.acPortrait b{position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);font:600 12px/17px var(--mono);text-align:center;color:#fae8bd;min-width:37px;padding:1px 7px;background:linear-gradient(#e4c77e,#90703d);clip-path:polygon(0 50%,16% 0,84% 0,100% 50%,84% 100%,16% 100%);isolation:isolate}
+.acPortrait b:before{content:'';position:absolute;inset:1.5px;background:#091620;clip-path:inherit;z-index:-1}
+.roster .acMedal .acSwitch{display:flex;align-items:center;justify-content:center;min-height:24px;min-width:64px;font-size:10px;gap:4px;padding:2px}
+.roster .acWrap .acIdentity{flex:1;width:auto;min-width:0;gap:3px}
+.roster .acWrap .acLine{gap:4px}
+.acLine strong{color:#fff3d9;letter-spacing:.15px}
+.acLine strong span{color:#a3b6c6}
+.acWrap .acMeta{gap:6px;margin:2px 0 0;font-size:11px}
+.acWrap .acMeta b{font-size:10px;padding:2px 4px;border:1px solid #796640;border-radius:3px;color:#e4c585;letter-spacing:.6px}
+.acWrap .acMeta span{margin:0}
+.roster .acWrap .acCopy{min-height:29px;width:30px;height:29px;display:grid;place-items:center;padding:0;border:1px solid #665534;background:#c89b3d0d;color:#dec28a;border-radius:5px}
+.roster .acWrap .acCopy:is(:hover,:focus-visible){border-color:#e4c57d;background:#47391e;color:#fff4cf}
+.acCopy .copyOk,.acCopy.done .copyShape{display:none}
+.acCopy.done .copyOk{display:block}
+.roster .acWrap .acCopy.done{color:#7ff2cb;background:#11322d;border-color:#368776}
+.acCopy .copyNotice{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+@media(min-width:801px) and (max-width:1360px){.roster .acWrap{min-width:260px;gap:8px}}
+@media(max-width:800px){.roster .acWrap{min-width:0;gap:9px}.roster .acWrap .acCopy{height:36px;width:36px}.acPortrait{width:62px;height:62px}.acWrap .acMeta span{white-space:normal}}
 </style>
 <header><em>IV</em><strong>Jhin Atelier</strong><button class=push id=sync style="color:var(--win)">↻ Sync Riot · All accounts</button><button id=download>Export</button><label>↑ Import JSON<input type=file hidden id=file accept=".json"></label></header>
 <nav><div id=tabs></div><select class=push aria-label=Account id=account></select><select aria-label=Patch id=patch></select><select aria-label=Period id=period><option value=0>All games</option><option value=20>Last 20</option><option value=50>Last 50</option></select></nav>
@@ -996,14 +1018,19 @@ function streakBadge(run){
  const won=run.result==='win'
  return `<div class="acRun ${won?'acUp':'acDown'}" title="Consecutive recorded results, newest first. Remakes skipped."><b>${won?'↗︎':'↘︎'} ${run.n}</b> ${won?'win':'loss'} streak</div>`
 }
+function profilePortrait(a){
+ const icon=a.profileIconId
+ const img=Number.isSafeInteger(icon)&&icon>=0?`<img referrerpolicy="no-referrer" alt="" src="https://ddragon.leagueoflegends.com/cdn/16.24.1/img/profileicon/${icon}.png" onerror="this.replaceWith(this.nextElementSibling.content.cloneNode(true))"><template>${face('Jhin')}</template>`:face('Jhin')
+ return `<div class=acPortrait>${img}<b aria-label="Level ${esc(a.level??'unknown')}" title="Level ${esc(a.level??'unknown')}">${esc(a.level??'—')}</b></div>`
+}
 function identityCells(a,i,flags,run,dim){
  const chip=(kind,label)=>`<span class="acChip ${kind}">${esc(label)}</span>`
  const id=a.riotId||'',pos=id.lastIndexOf('#')
- const line=(key,label,value)=>`<div class="acLine"><div>${value}</div><button class="acCopy" title="Copy ${label}" aria-label="Copy ${label} for ${esc(a.riotId||a.name)}" onclick="copyNick(${i},'${key}',this)" ${a[key]?'':'disabled'}><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2"/><path d="M3 11H2V3Q2 2 3 2H11V3"/></svg><span aria-live="polite">Copy ${key==='name'?'nick':'ID'}</span></button></div>`
- return `<td><div class=acWrap><button class=acSwitch role=switch aria-checked="${!dim}" aria-label="Highlight row for ${esc(a.riotId||a.name)}" title="Toggle row brightness only. Sync stays active." onclick="toggleRow(${i},this)">${dim?'Off':'On'}</button><div class="acIdentity">
+ const line=(key,label,value)=>`<div class="acLine"><div>${value}</div><button class="acCopy" title="Copy ${label}" aria-label="Copy ${label} for ${esc(a.riotId||a.name)}" onclick="copyNick(${i},'${key}',this)" ${a[key]?'':'disabled'}><svg class=copyShape width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2"/><path d="M3 11H2V3Q2 2 3 2H11V3"/></svg><svg class=copyOk width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 8l4 4L14 4"/></svg><span class=copyNotice aria-live="polite"></span></button></div>`
+ return `<td><div class=acWrap><div class=acMedal>${profilePortrait(a)}<button class=acSwitch role=switch aria-checked="${!dim}" aria-label="Highlight row for ${esc(a.riotId||a.name)}" title="Toggle row brightness only. Sync stays active." onclick="toggleRow(${i},this)">${dim?'Off':'On'}</button></div><div class="acIdentity">
  ${line('riotId','Riot ID',`<strong>${pos>0?esc(id.slice(0,pos))+'<span>'+esc(id.slice(pos))+'</span>':esc(id||'No Riot ID')}</strong>`)}
  ${line('name','nickname',`<span class=acNick>${esc(a.name||'No nickname')}</span>`)}
- <div class=acMeta><b>${esc(a.region)}</b> Lv. ${esc(a.level??'—')} <span>${a.lastSync?'Synced '+fullDate(a.lastSync):'Never synced'}</span></div></div></div></td>
+ <div class=acMeta><b>${esc(a.region)}</b> <span>${a.lastSync?'Synced '+fullDate(a.lastSync):'Never synced'}</span></div></div></div></td>
  <td><div class=acStatus>${streakBadge(run)}${chip('honor','Honor '+(a.honorLevel??'—'))}${flags.map(f=>chip(...f)).join('')}</div></td>`
 }
 async function copyNick(i,key,button){
@@ -1014,7 +1041,7 @@ async function copyNick(i,key,button){
   clearTimeout(button.resetCopy)
   button.classList.add('done')
   button.lastElementChild.textContent='Copied'
-  button.resetCopy=setTimeout(()=>{button.classList.remove('done');button.lastElementChild.textContent=key==='name'?'Copy nick':'Copy ID'},1400)
+  button.resetCopy=setTimeout(()=>{button.classList.remove('done');button.lastElementChild.textContent=''},1400)
  }catch{prompt('Copy with Ctrl+C',text)}
 }
 function rankSeries(a){
@@ -1233,7 +1260,7 @@ function merge(job,r){
  let a=data.accounts.find(a=>a.id==job.id)
  if(!a)a=data.accounts.find(a=>a.puuid&&a.puuid===r.puuid)
  if(!a){a={id:job.id,name:r.riotId,region:job.region,baseWins:0,baseLosses:0};data.accounts.push(a)}
- Object.assign(a,{puuid:r.puuid,riotId:r.riotId,level:r.level,rank:r.rank,lp:r.lp,lastSync:r.checkedAt})
+ Object.assign(a,{puuid:r.puuid,riotId:r.riotId,level:r.level,profileIconId:r.profileIconId??a.profileIconId,rank:r.rank,lp:r.lp,lastSync:r.checkedAt})
  const season=data.season??=String(new Date(r.checkedAt).getFullYear())
  for(let m of r.matches){
  let prev=data.matches.find(x=>x.accountId==a.id&&x.matchId===m.matchId)

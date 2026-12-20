@@ -269,6 +269,16 @@ body.compact #duoHome{display:none}
 @media(max-width:800px){.acIdentity,.acStatus{width:100%}.roster td:nth-child(2){grid-column:1/-1}.acCopy{min-height:35px}.acLine{gap:5px}.roster .filters>*{max-width:100%}.roster td:nth-child(5){grid-column:1/-1}.roster td:nth-child(5):before{content:'Win rate  '}}
 .roster .acCopy{width:102px;white-space:nowrap;justify-content:center;gap:6px}
 .roster .acCopy span{display:inline;margin:0;padding:0;font:500 12px system-ui;color:inherit;letter-spacing:normal}
+
+.rankActions{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+.roster .miniRank{display:block;width:100%;padding:5px 7px;border:1px solid #29323e;background:#0b1017;text-align:left;white-space:normal}
+.roster .miniRank:hover,.roster .miniRank:focus-visible{border-color:#8195ae;background:#131c27}
+.miniRank span{display:flex;align-items:center;flex-wrap:wrap;gap:3px 8px;font:600 12px system-ui;color:#e1e8f2}
+.miniRank em{margin-left:auto;color:#aebed2;font:11px system-ui}
+.miniRank .trend{width:100%;height:34px;margin:3px 0 0;display:block}
+.rankLog{overflow-wrap:anywhere}.rankLog .trend{width:100%;height:130px;margin:12px 0}.rankLog .logRow{padding:10px 0;border-top:1px solid #2c3540;font-size:13px}.logRow b{min-width:55px;text-align:right}
+.rankActions .actions>*{padding:6px 5px}
+@media(min-width:801px){.roster .rankActions{min-width:255px}.roster td:last-child{padding:8px 10px}.rankActions .actions{gap:4px}.rankActions .actions>*{padding:6px}}
 </style>
 <header><em>IV</em><strong>Jhin Atelier</strong><button class=push id=sync style="color:var(--win)">↻ Sync Riot · All accounts</button><button id=download>Export</button><label>↑ Import JSON<input type=file hidden id=file accept=".json"></label></header>
 <nav><div id=tabs></div><select class=push aria-label=Account id=account></select><select aria-label=Patch id=patch></select><select aria-label=Period id=period><option value=0>All games</option><option value=20>Last 20</option><option value=50>Last 50</option></select></nav>
@@ -702,8 +712,7 @@ function panel(){
 let h='',wide=tab!=='Overview'
 if(tab==='Ranks'){
 h='<article class=wide><h2>Rank history</h2><p>All checkpoints per account · independent of match filters</p></article>'+data.accounts.filter(a=>!$('account').value||a.id==$('account').value).map(a=>{
-let c=(data.checkpoints||[]).filter(x=>x.accountId==a.id).sort((x,y)=>x.ts-y.ts),last=c.at(-1)||a
-let points=c.map(x=>{if(x.lp==null)return NaN;let [t,d]=String(x.rank).split(' '),i='Iron Bronze Silver Gold Platinum Emerald Diamond Master Grandmaster Challenger'.split(' ').indexOf(t);return i<0?NaN:Math.min(i,7)*400+(4-(+d||4))*100+Number(x.lp)}).filter(Number.isFinite)
+const {c,points}=rankSeries(a),last=c.at(-1)||a
 return '<article><legend>'+esc(a.name)+' · '+esc(a.region)+'</legend><p>'+esc(last.rank)+' · '+esc(last.lp??'—')+' LP</p>'+spark(points)+'<sub>'+c.length+' checkpoints '+(c.length?date(c[0].ts)+' — '+date(last.ts):'')+'</sub></article>'}).join('')
 }else if(tab!=='Analysis'){
 let rows=g.filter(m=>[m.enemy,m.support,m.build,m.matchId,m.keystone].join(' ').toLowerCase().includes(search.toLowerCase())),size=wide?15:7
@@ -964,6 +973,30 @@ async function copyNick(i,key,button){
   button.resetCopy=setTimeout(()=>{button.classList.remove('done');button.lastElementChild.textContent=key==='name'?'Copy nick':'Copy ID'},1400)
  }catch{prompt('Copy with Ctrl+C',text)}
 }
+function rankSeries(a){
+ const c=(data.checkpoints||[]).filter(x=>x.accountId==a.id).sort((x,y)=>x.ts-y.ts)
+ const score=x=>{if(x.lp==null)return NaN;let [t,d]=String(x.rank).split(' '),i='Iron Bronze Silver Gold Platinum Emerald Diamond Master Grandmaster Challenger'.split(' ').indexOf(t);return i<0?NaN:Math.min(i,7)*400+(4-(+d||4))*100+Number(x.lp)}
+ const ranked=c.filter(x=>Number.isFinite(score(x))),points=ranked.map(score)
+ const delta=points.length>1?points.at(-1)-points[0]:null
+ const color=delta>0?'#63ddbd':delta<0?'#ff5366':'#acc2dd'
+ const change=delta==null?'':(delta>0?'+':'')+delta+' LP'
+ const range=ranked.length>1?date(ranked[0].ts)+' – '+date(ranked.at(-1).ts):ranked.length?date(ranked[0].ts):''
+ return {c,points,color,change,range}
+}
+function miniRank(a,i){
+ const {points,color,change,range}=rankSeries(a)
+ const hint=points.length>1?range:points.length?'One checkpoint · '+range:'No ranked LP history'
+ return `<button class=miniRank onclick="openRankLog(${i})" aria-label="Rank history for ${esc(a.riotId||a.name)} · ${hint} ${change}" title="View rank checkpoints">
+ <span>Rank history <b style="color:${color}">${change}</b><em>${hint} ↗︎</em></span>
+ ${points.length>1?spark(points,color):''}</button>`
+}
+function openRankLog(i){
+ const a=data.accounts[i],{c,points,color,change,range}=rankSeries(a)
+ modalR(`<div class=rankLog><h2>${esc(a.riotId||a.name)}</h2><p>${esc(a.name)} · ${esc(a.region)} · Rank history</p>
+ ${points.length?`<div class=between>${range}<b style="color:${color}">${change}</b></div>${spark(points,color)}`:''}
+ <p>${points.length>1?'Net change includes division changes. Only checkpoints with ranked LP are plotted.':'Two ranked checkpoints with LP are needed to show a trend. Sync or edit this account when its rank or LP changes.'}</p>
+ ${c.length?`<h3>${c.length} checkpoint${c.length===1?'':'s'} · Newest first</h3>${c.slice().reverse().map(x=>`<div class="between logRow"><span>${date(x.ts)}</span><strong>${esc(x.rank||'Unranked')}</strong><b>${esc(x.lp??'—')} LP</b></div>`).join('')}`:''}</div>`)
+}
 function roster(){
  $('main').innerHTML=`<div class="wide roster"><div class=between><h2>Accounts</h2><div><button class=wine onclick="syncRow()">↻ Sync all accounts</button> <button onclick="editRow()">＋ Add account</button></div></div>
  <div class="between filters"><input aria-label="Search accounts" placeholder="Search accounts…" value="${esc(rosterQuery)}" oninput="rosterQuery=this.value;rows()"><select aria-label="Sort accounts" id=order onchange="rosterSort=this.value;rows()">${opts(sortNames)}</select><div class=acFilters role=group aria-label="Account status">${rosterScopes.map((label,j)=>`<button onclick="rosterScope=${j};rows()" aria-pressed="false">${label}<b id="scopeCount${j}"></b></button>`).join('')}</div><small class=push id=tally></small></div>
@@ -991,7 +1024,7 @@ function rows(){
  return `<tr>${identityCells(a,i,flags)}<td><b style="color:${['#b79f92','#d59676','#ced9e6','#ecc18f','#89d9ef','#70dab2','#a9b6ff'][TIERS.indexOf(String(r.rank).split(' ')[0])]||'#d4b1ff'}">${crest(r.rank)} ${esc(r.rank||'Unranked')}</b><sub>${r.lp==null?'LP unknown':esc(r.lp)+' LP'+(r.estimated?' est.':'')}</sub></td>
  <td><i>${v.wins}</i> / ${v.losses}</td><td>${rate<0?'—':fmt(rate)+'%'}<div class=bar><div style="width:${Math.max(0,rate)}%;background:${rate>=50?'var(--win)':'var(--loss)'}"></div></div></td>
  <td><b style="color:var(--gold)">${v.n?fmt(v.score)+' / 100':'—'}</b><sub>${v.unavailable?'Unavailable':v.confidence+' evidence'}</sub><sub>${v.n} games · ${v.recentWins}/${v.recentN} recent wins</sub></td>
- <td><div class=actions><button class=wine onclick="syncRow(${i})">↻ Sync</button>${link(false,'OP.GG')}${link(true,'League of Graphs')}<button onclick="editRow(${i},true)">＋ Match</button><button onclick="editRow(${i})">Edit</button></div></td></tr>`
+ <td><div class=rankActions>${miniRank(a,i)}<div class=actions><button class=wine onclick="syncRow(${i})">↻ Sync</button>${link(false,'OP.GG')}${link(true,'League of Graphs')}<button onclick="editRow(${i},true)">＋ Match</button><button onclick="editRow(${i})">Edit</button></div></div></td></tr>`
  }).join('')||(data.accounts.length?'<tr><td colspan=7>No accounts match. <button onclick="rosterQuery=String();rosterScope=0;roster()">Clear filters</button></td></tr>':'<tr><td colspan=7>Import a backup or add an account.</td></tr>')
 }
 async function syncRow(i){

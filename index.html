@@ -236,6 +236,39 @@ body.compact #duoHome{display:none}
 @media(max-width:1330px){.duoPicks{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:900px){.duoPicks{grid-template-columns:1fr 1fr}}
 @media(max-width:600px){.duoPicks,.duoHighlights{grid-template-columns:1fr}.duoBox{padding:12px}.duoGames button{grid-template-columns:14px 1fr 1fr auto;gap:6px;font-size:11px}.duoGames .face{display:none}.duoGames span{overflow-wrap:anywhere}}
+.roster .filters{gap:10px;margin-bottom:12px}
+.acFilters,.acStatus,.acMeta,.acLine,.acCopy{display:flex;align-items:center}
+.acFilters{gap:5px;flex-wrap:wrap}
+.acFilters button{padding:8px 10px;font-size:12px;color:#cad3e0;background:transparent;border-color:#323945}
+.acFilters button[aria-pressed=true]{background:#32161e;border-color:#e94860;color:white}
+.acFilters b{margin-left:7px;font:12px var(--mono);color:#ff98a7}
+.acIdentity{width:clamp(270px,19vw,348px);display:grid;gap:4px}
+.acLine{justify-content:space-between;gap:8px}
+.acLine>div{white-space:pre-wrap;overflow-wrap:anywhere;min-width:0}
+.acLine strong{font:650 16px/1.25 system-ui;color:#fff}
+.acLine strong span{color:#9cb0cc;font-weight:500}
+.acNick{color:#c5cfdf;font-size:13px}
+.acCopy{flex:none;gap:5px;justify-content:center;padding:5px;width:76px;background:#19212d;border:1px solid #334359;color:#c6dcff;font-size:12px}
+.acCopy:hover,.acFilters button:hover{background:#253449;border-color:#8cafd9}
+.acCopy.done{color:#7fe5c3;background:#102e29;border-color:#34745c}
+.acCopy:disabled{opacity:.45}
+.acMeta{gap:9px;margin-top:3px;font-size:12px;color:#b1bccb;flex-wrap:wrap}
+.acMeta b{font:600 11px var(--mono);color:#c1d3ed;letter-spacing:1px}
+.acMeta span{margin-left:auto}
+.acStatus{width:145px;flex-wrap:wrap;gap:5px}
+.acChip{display:inline-flex;align-items:center;gap:6px;font:500 12px/1.25 system-ui;padding:3px 7px;border-radius:5px;background:#252932;color:#c8ced9;white-space:normal;overflow-wrap:anywhere;max-width:100%}
+.acChip:before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
+.acChip.honor{color:#ccbaff;background:#28223f}
+.acChip.honor:before{border-radius:1px;transform:rotate(45deg)}
+.acChip.danger{color:#ff96a6;background:#431922}
+.acChip.warn{color:#ffcc82;background:#382815}
+.acChip.clear{color:#88e0be;background:#113229}
+.acChip.played{color:#9ddaff;background:#172f44}
+.roster .actions{white-space:normal}
+@media(min-width:801px){.roster td:first-child{padding:10px 14px}.roster .actions{min-width:204px}.roster td:nth-child(6) sub{white-space:normal;min-width:130px}}
+@media(max-width:800px){.acIdentity,.acStatus{width:100%}.roster td:nth-child(2){grid-column:1/-1}.acCopy{min-height:35px}.acLine{gap:5px}.roster .filters>*{max-width:100%}.roster td:nth-child(5){grid-column:1/-1}.roster td:nth-child(5):before{content:'Win rate  '}}
+.roster .acCopy{width:102px;white-space:nowrap;justify-content:center;gap:6px}
+.roster .acCopy span{display:inline;margin:0;padding:0;font:500 12px system-ui;color:inherit;letter-spacing:normal}
 </style>
 <header><em>IV</em><strong>Jhin Atelier</strong><button class=push id=sync style="color:var(--win)">↻ Sync Riot · All accounts</button><button id=download>Export</button><label>↑ Import JSON<input type=file hidden id=file accept=".json"></label></header>
 <nav><div id=tabs></div><select class=push aria-label=Account id=account></select><select aria-label=Patch id=patch></select><select aria-label=Period id=period><option value=0>All games</option><option value=20>Last 20</option><option value=50>Last 50</option></select></nav>
@@ -898,36 +931,68 @@ function profileLink(a,log){
  let region=encodeURIComponent(a.region.toLowerCase())
  return log?'https://www.leagueofgraphs.com/summoner/'+region+'/'+who.replaceAll('%20','+'):'https://op.gg/lol/summoners/'+region+'/'+who
 }
+let rosterScope=0
+const rosterScopes=['All','No flags','Flagged','Played today','Archived']
+function accountFlags(a,today){
+ const flags=(a.restrictions||[]).map(k=>[k==='ban'||k==='suspension'?'danger':'warn',k==='ban'?'Banned':k==='suspension'?'Suspended':k==='chat'?'Chat restricted':k])
+ if(a.honorLocked)flags.push(['warn','Honor locked'])
+ const played=today.has(String(a.id))
+ const scopes=[true,!a.archived&&!flags.length,!!flags.length,played,!!a.archived]
+ if(scopes[1])flags.push(['clear','No flags'])
+ if(a.archived)flags.push(['muted','Archived'])
+ if(played)flags.push(['played','Played today'])
+ return {flags,scopes}
+}
+function identityCells(a,i,flags){
+ const chip=(kind,label)=>`<span class="acChip ${kind}">${esc(label)}</span>`
+ const id=a.riotId||'',pos=id.lastIndexOf('#')
+ const line=(key,label,value)=>`<div class="acLine"><div>${value}</div><button class="acCopy" title="Copy ${label}" aria-label="Copy ${label} for ${esc(a.riotId||a.name)}" onclick="copyNick(${i},'${key}',this)" ${a[key]?'':'disabled'}><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2"/><path d="M3 11H2V3Q2 2 3 2H11V3"/></svg><span aria-live="polite">Copy ${key==='name'?'nick':'ID'}</span></button></div>`
+ return `<td><div class="acIdentity">
+ ${line('riotId','Riot ID',`<strong>${pos>0?esc(id.slice(0,pos))+'<span>'+esc(id.slice(pos))+'</span>':esc(id||'No Riot ID')}</strong>`)}
+ ${line('name','nickname',`<span class=acNick>${esc(a.name||'No nickname')}</span>`)}
+ <div class=acMeta><b>${esc(a.region)}</b> Lv. ${esc(a.level??'—')} <span>${a.lastSync?'Synced '+fullDate(a.lastSync):'Never synced'}</span></div></div></td>
+ <td><div class=acStatus>${chip('honor','Honor '+(a.honorLevel??'—'))}${flags.map(f=>chip(...f)).join('')}</div></td>`
+}
 async function copyNick(i,key,button){
  const text=data.accounts[i][key]
- try{await navigator.clipboard.writeText(text);const old=button.textContent;button.textContent='Copied ✓';setTimeout(()=>button.textContent=old,1400)}
- catch{prompt('Copy with Ctrl+C',text)}
+ if(!text)return
+ try{
+  await navigator.clipboard.writeText(text)
+  clearTimeout(button.resetCopy)
+  button.classList.add('done')
+  button.lastElementChild.textContent='Copied'
+  button.resetCopy=setTimeout(()=>{button.classList.remove('done');button.lastElementChild.textContent=key==='name'?'Copy nick':'Copy ID'},1400)
+ }catch{prompt('Copy with Ctrl+C',text)}
 }
 function roster(){
  $('main').innerHTML=`<div class="wide roster"><div class=between><h2>Accounts</h2><div><button class=wine onclick="syncRow()">↻ Sync all accounts</button> <button onclick="editRow()">＋ Add account</button></div></div>
- <div class="between filters"><input aria-label="Search accounts" placeholder="Search accounts…" value="${esc(rosterQuery)}" oninput="rosterQuery=this.value;rows()"><select aria-label="Sort accounts" id=order onchange="rosterSort=this.value;rows()">${opts(sortNames)}</select><small class=push id=tally></small></div>
+ <div class="between filters"><input aria-label="Search accounts" placeholder="Search accounts…" value="${esc(rosterQuery)}" oninput="rosterQuery=this.value;rows()"><select aria-label="Sort accounts" id=order onchange="rosterSort=this.value;rows()">${opts(sortNames)}</select><div class=acFilters role=group aria-label="Account status">${rosterScopes.map((label,j)=>`<button onclick="rosterScope=${j};rows()" aria-pressed="false">${label}<b id="scopeCount${j}"></b></button>`).join('')}</div><small class=push id=tally></small></div>
  <details><summary>How account value works</summary><p>Season wins and losses include your starting totals and recorded games, excluding remakes. The score starts with ten virtual wins and ten losses to soften small samples. Up to 30% comes from the latest 20 recorded games, with five virtual wins and five losses. Rank and level have no effect. Archived, banned and suspended accounts sort last by value.</p></details>
- <div class=sheet><table><caption>Account roster</caption><thead><tr>${['Account','Server','Rank / LP','W / L','Win rate','Value','Sync & profiles'].map(x=>'<th>'+x+'</th>').join('')}</tr></thead><tbody id=bodyRows></tbody></table></div></div>`
+ <div class=sheet><table><caption>Account roster</caption><thead><tr>${['Account / Server','Status','Rank / LP','W / L','Win rate','Value','Sync & profiles'].map(x=>'<th>'+x+'</th>').join('')}</tr></thead><tbody id=bodyRows></tbody></table></div></div>`
  $('order').value=rosterSort;rows()
 }
 function rows(){
  let q=rosterQuery.toLowerCase().trim()
+ const now=date(Date.now()),today=new Set(data.matches.filter(m=>date(m.ts)===now).map(m=>String(m.accountId)))
  let list=data.accounts.map((a,i)=>{
  const v=accountValue(data,a),r=rankAt({...data,checkpoints:data.checkpoints||[]},a)
- return {a,i,r,v,rate:v.n?100*v.wins/v.n:-1,rank:DIVISIONS.indexOf(r.rank)*10000+(r.lp??-1)}
+ return {...accountFlags(a,today),a,i,r,v,rate:v.n?100*v.wins/v.n:-1,rank:DIVISIONS.indexOf(r.rank)*10000+(r.lp??-1)}
  }).filter(({a,r})=>[a.name,a.riotId,a.region,r.rank].join(' ').toLowerCase().includes(q))
+ rosterScopes.forEach((label,j)=>{
+ const count=$('scopeCount'+j)
+ count.textContent=list.filter(row=>row.scopes[j]).length
+ count.parentElement.setAttribute('aria-pressed',String(j===rosterScope))
+ })
+ list=list.filter(row=>row.scopes[rosterScope])
  list.sort((x,y)=>[()=>compareAccountValue(data,x.a,y.a),()=>y.rank-x.rank,()=>y.rate-x.rate,()=>x.v.losses-y.v.losses,()=>y.a.level-x.a.level,()=>x.a.name.localeCompare(y.a.name)][sortNames.indexOf(rosterSort)]())
  $('tally').textContent=list.length+' of '+data.accounts.length+' accounts · '+(data.season||new Date().getFullYear())+' totals'
- $('bodyRows').innerHTML=list.map(({a,i,r,v,rate})=>{
+ $('bodyRows').innerHTML=list.map(({a,i,r,v,rate,flags})=>{
  const link=(log,title)=>{let url=profileLink(a,log);return url?`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${title} <span class="out" aria-hidden="true"></span></a>`:`<button onclick="editRow(${i})">＋ ${title}</button>`}
- const badge=[a.honorLevel!=null?'Honor '+a.honorLevel:'',a.honorLocked?'Locked':'',...(a.restrictions||[]),a.archived?'Archived':'',data.matches.some(m=>m.accountId==a.id&&date(m.ts)===date(Date.now()))?'Played today':''].filter(Boolean)
- return `<tr><td><b class=riot>${esc(a.riotId||a.name)}</b> ${badge.map(b=>'<span class=tag>'+esc(b)+'</span>').join('')}<sub>${esc(a.name)} · Lv. ${esc(a.level??'—')}${a.lastSync?' · Synced '+fullDate(a.lastSync):''}</sub>
- <div class=copies><button onclick="copyNick(${i},'name',this)">Copy nickname</button> <button onclick="copyNick(${i},'riotId',this)">Copy Riot ID</button></div></td>
- <td><span class=tag>${esc(a.region)}</span></td><td><b style="color:${['#b79f92','#d59676','#ced9e6','#ecc18f','#89d9ef','#70dab2','#a9b6ff'][TIERS.indexOf(String(r.rank).split(' ')[0])]||'#d4b1ff'}">${crest(r.rank)} ${esc(r.rank||'Unranked')}</b><sub>${r.lp==null?'LP unknown':esc(r.lp)+' LP'+(r.estimated?' est.':'')}</sub></td>
+ return `<tr>${identityCells(a,i,flags)}<td><b style="color:${['#b79f92','#d59676','#ced9e6','#ecc18f','#89d9ef','#70dab2','#a9b6ff'][TIERS.indexOf(String(r.rank).split(' ')[0])]||'#d4b1ff'}">${crest(r.rank)} ${esc(r.rank||'Unranked')}</b><sub>${r.lp==null?'LP unknown':esc(r.lp)+' LP'+(r.estimated?' est.':'')}</sub></td>
  <td><i>${v.wins}</i> / ${v.losses}</td><td>${rate<0?'—':fmt(rate)+'%'}<div class=bar><div style="width:${Math.max(0,rate)}%;background:${rate>=50?'var(--win)':'var(--loss)'}"></div></div></td>
  <td><b style="color:var(--gold)">${v.n?fmt(v.score)+' / 100':'—'}</b><sub>${v.unavailable?'Unavailable':v.confidence+' evidence'}</sub><sub>${v.n} games · ${v.recentWins}/${v.recentN} recent wins</sub></td>
  <td><div class=actions><button class=wine onclick="syncRow(${i})">↻ Sync</button>${link(false,'OP.GG')}${link(true,'League of Graphs')}<button onclick="editRow(${i},true)">＋ Match</button><button onclick="editRow(${i})">Edit</button></div></td></tr>`
- }).join('')||'<tr><td colspan=7>No accounts found. Import a backup or add an account.</td></tr>'
+ }).join('')||(data.accounts.length?'<tr><td colspan=7>No accounts match. <button onclick="rosterQuery=String();rosterScope=0;roster()">Clear filters</button></td></tr>':'<tr><td colspan=7>Import a backup or add an account.</td></tr>')
 }
 async function syncRow(i){
  await $('sync').onclick()
